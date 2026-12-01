@@ -16,7 +16,7 @@ docker compose exec core-service python -m app.seed
 curl --fail http://127.0.0.1:8080/api/health
 ```
 
-Buat akun `siswa_demo` melalui `POST /api/auth/register` di Swagger pada `http://127.0.0.1:8080/api`, lalu bagikan akun uji secara privat. Database tersimpan pada volume `pace-postgres`; restart kontainer mempertahankan data. `docker compose down -v` menghapus volume tersebut.
+Buat akun `siswa_demo` melalui `POST /api/auth/register` di Swagger pada `http://127.0.0.1:8080/api/docs`, lalu bagikan akun uji secara privat. Database tersimpan pada volume `pace-postgres`; restart kontainer mempertahankan data. `docker compose down -v` menghapus volume tersebut.
 
 ## Akses publik
 
@@ -31,7 +31,7 @@ docker compose --profile public up -d
 docker compose logs --tail=30 tunnel
 ```
 
-Profile `public` memerlukan token tunnel. Uji `/api/health`, `/api`, login, dan asesmen melalui URL HTTPS dari jaringan lain. Cantumkan URL yang berhasil diuji di README dan Registry.
+Profile `public` memerlukan token tunnel. Uji `/api/health`, `/api/docs`, login, dan asesmen melalui URL HTTPS dari jaringan lain. Cantumkan URL yang berhasil diuji di README dan Registry.
 
 ## Batas sumber daya
 

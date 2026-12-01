@@ -91,6 +91,29 @@ class PaceAPITest(unittest.TestCase):
             headers=headers,
         )
 
+    def test_swagger_documentation_and_openapi(self) -> None:
+        docs = self.client.get("/api/docs")
+        self.assertEqual(docs.status_code, 200)
+        self.assertIn("text/html", docs.headers["content-type"])
+        self.assertIn("SwaggerUIBundle", docs.text)
+        self.assertIn("PACE Core API", docs.text)
+        self.assertIn("/api/openapi.json", docs.text)
+        self.assertEqual(self.client.get("/api").text, docs.text)
+        self.assertEqual(self.client.get("/api/docs/oauth2-redirect").status_code, 200)
+
+        response = self.client.get("/api/openapi.json")
+        self.assertEqual(response.status_code, 200)
+        schema = response.json()
+        self.assertEqual(schema["info"]["title"], "PACE Core API")
+        self.assertEqual(schema["paths"]["/api/me"]["get"]["security"], [{"HTTPBearer": []}])
+        self.assertEqual(
+            schema["paths"]["/api/partner/concepts"]["get"]["security"], [{"APIKeyHeader": []}]
+        )
+        self.assertNotIn("/api", schema["paths"])
+        self.assertNotIn("/openapi.json", schema["paths"])
+        self.assertEqual(self.client.get("/openapi.json").json(), schema)
+        self.assertEqual(self.client.get("/redoc").status_code, 200)
+
     def test_auth_and_secret_redaction(self):
         account, headers = self.account()
         self.assertNotIn("password_hash", account["user"])

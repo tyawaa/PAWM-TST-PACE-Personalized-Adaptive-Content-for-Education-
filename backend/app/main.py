@@ -7,7 +7,7 @@ from anyio import to_thread
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Path, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from psycopg import OperationalError
 from psycopg.errors import UniqueViolation
 
@@ -33,7 +33,9 @@ def create_app(settings: Settings | None = None):
     app = FastAPI(
         title="PACE Core API",
         version="0.1.0",
-        docs_url="/api",
+        docs_url="/api/docs",
+        openapi_url="/api/openapi.json",
+        swagger_ui_oauth2_redirect_url="/api/docs/oauth2-redirect",
         lifespan=lifespan,
         description="Prototipe layanan pembelajaran bahasa Inggris adaptif. "
         "Penilaian memakai aturan prototype-v1; bukan asesmen pendidikan tervalidasi.",
@@ -45,6 +47,16 @@ def create_app(settings: Settings | None = None):
         allow_methods=["GET", "POST"],
         allow_headers=["Authorization", "Content-Type", "X-API-Key"],
     )
+
+    @app.get("/api", include_in_schema=False)
+    def documentation() -> RedirectResponse:
+        """Keep the API entry URL pointing to the interactive documentation."""
+        return RedirectResponse(url="/api/docs")
+
+    @app.get("/openapi.json", include_in_schema=False)
+    def legacy_openapi() -> RedirectResponse:
+        """Keep existing OpenAPI links working after moving the schema under /api."""
+        return RedirectResponse(url="/api/openapi.json")
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(request: Request, error: RequestValidationError):
