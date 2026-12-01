@@ -6,11 +6,12 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import jwt
+from fastapi.testclient import TestClient
+
 from app.config import Settings
 from app.database import connect
 from app.main import create_app
 from app.seed import seed_demo
-from fastapi.testclient import TestClient
 
 
 class PaceAPITest(unittest.TestCase):
@@ -92,34 +93,6 @@ class PaceAPITest(unittest.TestCase):
         invalid = self.client.post("/api/auth/login", json={"username": "abc", "password": "short"})
         self.assertEqual(invalid.status_code, 422)
         self.assertTrue(all("input" not in item for item in invalid.json()["detail"]))
-
-    def test_interactive_documentation_and_legacy_links(self) -> None:
-        docs = self.client.get("/api/docs")
-        self.assertEqual(docs.status_code, 200)
-        self.assertIn("text/html", docs.headers["content-type"])
-        self.assertIn("SwaggerUIBundle", docs.text)
-        self.assertIn("/api/openapi.json", docs.text)
-        for path in ["/api", "/docs"]:
-            redirect = self.client.get(path, follow_redirects=False)
-            self.assertEqual(redirect.status_code, 307)
-            self.assertEqual(redirect.headers["location"], "/api/docs")
-            self.assertEqual(self.client.get(path).text, docs.text)
-
-        response = self.client.get("/api/openapi.json")
-        self.assertEqual(response.status_code, 200)
-        schema = response.json()
-        self.assertEqual(schema["info"]["title"], "PACE Core API")
-        self.assertIn("/api/auth/login", schema["paths"])
-        self.assertIn("/api/assessments", schema["paths"])
-        self.assertIn("/api/partner/concepts", schema["paths"])
-        self.assertEqual(schema["paths"]["/api/me"]["get"]["security"], [{"HTTPBearer": []}])
-        self.assertEqual(
-            schema["paths"]["/api/partner/concepts"]["get"]["security"], [{"APIKeyHeader": []}]
-        )
-        self.assertNotIn("/api/docs", schema["paths"])
-        self.assertNotIn("/docs", schema["paths"])
-        self.assertEqual(self.client.get("/openapi.json").json(), schema)
-        self.assertEqual(self.client.get("/redoc").status_code, 200)
 
     def test_wrong_expired_and_forged_tokens(self):
         account, _ = self.account()

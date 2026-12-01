@@ -46,7 +46,7 @@ cd backend
 ..\.venv\Scripts\python.exe -m uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8000
 ```
 
-Buka `http://127.0.0.1:8000/api/docs`. Pilih endpoint, tekan **Try it out**, lalu **Execute** untuk mencoba API. Buat akun melalui `POST /api/auth/register`, salin `access_token` dari respons, lalu masukkan ke **Authorize > HTTPBearer** tanpa awalan `Bearer`. Hentikan server dengan `Ctrl+C`.
+Buka `http://127.0.0.1:8000/api`. Buat akun melalui `POST /api/auth/register`, salin `access_token` dari respons, lalu masukkan ke **Authorize > HTTPBearer**. Hentikan server dengan `Ctrl+C`.
 
 Database lokal berada di `backend/data/pace.db`. Seed menambahkan 3 konsep dan 15 soal; aman dijalankan ulang. Materi merupakan data contoh dan ditandai `reviewed: false`.
 
@@ -54,7 +54,7 @@ Di Linux/macOS, gunakan `.venv/bin/python` dari folder utama repository, atau `.
 
 ## Endpoint
 
-Base path: `/api`. Swagger tersedia di `/api/docs`, OpenAPI di `/api/openapi.json`. Membuka `/api` atau tautan lama `/docs` akan mengarah ke Swagger. Tautan lama `/openapi.json` mengarah ke kontrak OpenAPI baru.
+Base path: `/api`. Swagger tersedia langsung di `/api`, OpenAPI di `/openapi.json`.
 
 | Metode | Path setelah `/api` | Akses |
 | --- | --- | --- |
@@ -141,7 +141,7 @@ docker compose up -d --build
 docker compose exec core-service python -m app.seed
 ```
 
-API lokal Docker tersedia di `http://127.0.0.1:8080/api/docs`. Ikuti [panduan deployment](docs/DEPLOYMENT.md) untuk STB, Cloudflare Tunnel, akun uji, dan backup.
+API lokal Docker tersedia di `http://127.0.0.1:8080/api`. Ikuti [panduan deployment](docs/DEPLOYMENT.md) untuk STB, Cloudflare Tunnel, akun uji, dan backup.
 
 Pengumpulan Tugas 2 mencakup URL API publik, URL repositori, dan `README.pdf`. URL serta dokumentasi API didaftarkan di API Registry kelas.
 

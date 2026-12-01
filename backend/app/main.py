@@ -7,7 +7,7 @@ from anyio import to_thread
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Path, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.responses import JSONResponse
 
 from . import learning
 from .config import Settings
@@ -30,35 +30,10 @@ def create_app(settings: Settings | None = None):
     app = FastAPI(
         title="PACE Core API",
         version="0.1.0",
-        docs_url="/api/docs",
-        openapi_url="/api/openapi.json",
+        docs_url="/api",
         lifespan=lifespan,
-        description=(
-            "Layanan pembelajaran bahasa Inggris adaptif untuk siswa SD.\n\n"
-            "### Mencoba API\n"
-            "1. Buka endpoint, tekan **Try it out**, isi parameter/body, lalu **Execute**.\n"
-            "2. Untuk akses siswa, register atau login melalui bagian **akun**. "
-            "Salin `access_token`, tekan **Authorize**, lalu isi **HTTPBearer** "
-            "dengan token saja (tanpa awalan `Bearer`).\n"
-            "3. Untuk integrasi kelompok, minta API key ke pengelola PACE. "
-            "Isi **APIKeyHeader** di **Authorize** dengan key tersebut; "
-            "request akan memakai header `X-API-Key`.\n\n"
-            "Materi seed adalah contoh demo. Penilaian memakai aturan prototype-v1; "
-            "bukan asesmen pendidikan tervalidasi."
-        ),
-        openapi_tags=[
-            {"name": "operasional", "description": "Pemeriksaan status layanan dan database."},
-            {"name": "akun", "description": "Registrasi, login, dan profil siswa dengan JWT."},
-            {"name": "katalog", "description": "Topik, konsep, dan materi. Dapat diakses publik."},
-            {
-                "name": "pembelajaran",
-                "description": "Asesmen, progres, dan rekomendasi siswa. Memerlukan JWT.",
-            },
-            {
-                "name": "antarkelompok",
-                "description": "Integrasi mitra dengan X-API-Key. Data siswa dipisahkan per kelompok.",
-            },
-        ],
+        description="Prototipe layanan pembelajaran bahasa Inggris adaptif. "
+        "Penilaian memakai aturan prototype-v1; bukan asesmen pendidikan tervalidasi.",
     )
     app.state.settings = settings
     app.add_middleware(
@@ -67,17 +42,6 @@ def create_app(settings: Settings | None = None):
         allow_methods=["GET", "POST"],
         allow_headers=["Authorization", "Content-Type", "X-API-Key"],
     )
-
-    @app.get("/api", include_in_schema=False)
-    @app.get("/docs", include_in_schema=False)
-    def documentation() -> RedirectResponse:
-        """Arahkan URL API dan tautan dokumentasi lama ke Swagger."""
-        return RedirectResponse(url="/api/docs")
-
-    @app.get("/openapi.json", include_in_schema=False)
-    def legacy_openapi() -> RedirectResponse:
-        """Pertahankan akses kontrak OpenAPI melalui tautan lama."""
-        return RedirectResponse(url="/api/openapi.json")
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(request: Request, error: RequestValidationError):
