@@ -1,6 +1,6 @@
 # Kontrak API PACE 0.1.0
 
-Base URL lokal tanpa Docker: `http://localhost:8000/api`. Dengan Docker: `http://127.0.0.1:8080/api`. URL HTTPS publik belum ditetapkan. JSON request memakai `Content-Type: application/json`. Swagger tersedia di `/docs` dan kontrak mesin di `/openapi.json`, keduanya di luar prefix `/api`.
+Base URL lokal tanpa Docker: `http://localhost:8000/api`. Dengan Docker: `http://127.0.0.1:8080/api`. URL HTTPS publik belum ditetapkan. JSON request memakai `Content-Type: application/json`. Swagger tersedia di `/api/docs` dan kontrak mesin di `/api/openapi.json`.
 
 ## Akun aplikasi
 

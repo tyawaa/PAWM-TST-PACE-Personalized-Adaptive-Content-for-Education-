@@ -101,16 +101,18 @@ class Payload(BaseModel):
 
 
 class Login(Payload):
-    username: str = Field(min_length=3, max_length=40, pattern=r"^[a-z0-9_]+$")
-    password: str = Field(min_length=8, max_length=128)
+    username: str = Field(
+        min_length=3, max_length=40, pattern=r"^[a-z0-9_]+$", examples=["siswa_uji"]
+    )
+    password: str = Field(min_length=8, max_length=128, examples=["contoh-uji-123"])
 
 
 class Register(Login):
-    name: str = Field(min_length=1, max_length=80, pattern=r"\S")
+    name: str = Field(min_length=1, max_length=80, pattern=r"\S", examples=["Siswa Uji"])
 
 
 class AssessmentCreate(Payload):
-    concept_id: str = Field(min_length=1, max_length=80)
+    concept_id: str = Field(min_length=1, max_length=80, examples=["daily-vocabulary"])
 
 
 class Answer(Payload):
