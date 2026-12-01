@@ -124,10 +124,10 @@ Tes Jest memeriksa validasi form dan perilaku tombol. Ekspor Android memeriksa b
 
 Pengujian emulator mencakup login, katalog, materi, latihan, hasil, progres, prasyarat, pencarian, dan logout menggunakan backend lokal. Pengujian domain publik dan APK belum tersedia.
 
-Smoke test ApiService.js memakai HTTP nyata. Jalankan backend uji dengan database terpisah, dari folder backend:
+Smoke test ApiService.js memakai HTTP nyata. Buat database PostgreSQL `pace_mobile_test`, lalu jalankan backend uji dengan koneksi database tersebut dari folder backend:
 
 ```powershell
-$env:DATABASE_PATH = "data/mobile-test.db"
+$env:DATABASE_URL = "postgresql://pace:<password>@127.0.0.1:5432/pace_mobile_test"
 ..\.venv\Scripts\python.exe -m app.seed
 ..\.venv\Scripts\python.exe -m uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8011
 ```

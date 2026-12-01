@@ -23,7 +23,7 @@ MATERIALS = [
         "greetings",
         "Berkenalan dalam bahasa Inggris",
         "Hello berarti halo. Good morning berarti selamat pagi. Untuk memperkenalkan diri, "
-        "gunakan 'My name is ...'. Untuk menanyakan nama, gunakan 'What is your name?'. "
+        "gunakan 'My name is ...'. Untuk menanyakan nama, gunakan 'What is your name%s'. "
         "Nice to meet you berarti senang berkenalan denganmu.",
     ),
     (
@@ -45,7 +45,7 @@ MATERIALS = [
 QUESTION_SETS = {
     "greetings": [
         (
-            "Apa arti 'Hello'?",
+            "Apa arti 'Hello'%s",
             ["Halo", "Tidur", "Buku", "Sekolah"],
             0,
             "Hello digunakan untuk menyapa.",
@@ -63,10 +63,10 @@ QUESTION_SETS = {
             "My name is Rani berarti nama saya Rani.",
         ),
         (
-            "Bagaimana menanyakan nama?",
-            ["Where is my book?", "I am sleeping.", "Goodbye!", "What is your name?"],
+            "Bagaimana menanyakan nama%s",
+            ["Where is my book%s", "I am sleeping.", "Goodbye!", "What is your name%s"],
             3,
-            "What is your name? digunakan untuk menanyakan nama.",
+            "What is your name%s digunakan untuk menanyakan nama.",
         ),
         (
             "Arti 'Nice to meet you' adalah ...",
@@ -77,7 +77,7 @@ QUESTION_SETS = {
     ],
     "daily-vocabulary": [
         (
-            "Apa arti 'wake up'?",
+            "Apa arti 'wake up'%s",
             ["Bangun tidur", "Membaca", "Berlari", "Tidur"],
             0,
             "Wake up berarti bangun tidur.",
@@ -89,7 +89,7 @@ QUESTION_SETS = {
             "Eat breakfast berarti sarapan.",
         ),
         (
-            "Apa arti 'go to school'?",
+            "Apa arti 'go to school'%s",
             ["Pulang ke rumah", "Bermain", "Pergi ke sekolah", "Membaca buku"],
             2,
             "Go to school berarti pergi ke sekolah.",
@@ -109,31 +109,31 @@ QUESTION_SETS = {
     ],
     "daily-reading": [
         (
-            "Rani wakes up at six. What time does Rani wake up?",
+            "Rani wakes up at six. What time does Rani wake up%s",
             ["At six", "At seven", "At eight", "At nine"],
             0,
             "Kalimat menyebutkan Rani bangun pada pukul enam.",
         ),
         (
-            "She eats breakfast at home. Where does she eat breakfast?",
+            "She eats breakfast at home. Where does she eat breakfast%s",
             ["At school", "At home", "At the park", "At the shop"],
             1,
             "At home berarti di rumah.",
         ),
         (
-            "She goes to school at seven. Where does she go?",
+            "She goes to school at seven. Where does she go%s",
             ["To the park", "To the shop", "To school", "To bed"],
             2,
             "Kalimat menyebutkan Rani pergi ke sekolah.",
         ),
         (
-            "She reads a book in class. What does she read?",
+            "She reads a book in class. What does she read%s",
             ["A map", "A letter", "A menu", "A book"],
             3,
             "A book berarti sebuah buku.",
         ),
         (
-            "After school, she plays with her friends. When does she play?",
+            "After school, she plays with her friends. When does she play%s",
             ["After school", "Before breakfast", "At midnight", "Before waking up"],
             0,
             "After school berarti setelah sekolah.",
@@ -142,12 +142,16 @@ QUESTION_SETS = {
 }
 
 
-def seed_demo(path):
-    with connect(path) as db:
-        db.executemany("INSERT OR IGNORE INTO concepts VALUES (?,?,?,?,?,?,?)", CONCEPTS)
+def seed_demo(database_url: str) -> None:
+    with connect(database_url) as db:
+        with db.cursor() as cursor:
+            cursor.executemany(
+                "INSERT INTO concepts VALUES (%s,%s,%s,%s,%s,%s,%s) ON CONFLICT (id) DO NOTHING",
+                CONCEPTS,
+            )
         for identifier, concept, title, content in MATERIALS:
             db.execute(
-                "INSERT OR IGNORE INTO materials VALUES (?,?,?,?,?,?,?,?)",
+                "INSERT INTO materials VALUES (%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT (id) DO NOTHING",
                 (
                     identifier,
                     concept,
@@ -156,13 +160,13 @@ def seed_demo(path):
                     1,
                     "PACE: contoh internal, menunggu tinjauan pengelola/guru",
                     "Belum ditetapkan",
-                    0,
+                    False,
                 ),
             )
         for concept, questions in QUESTION_SETS.items():
             for index, (prompt, options, correct, explanation) in enumerate(questions, 1):
                 db.execute(
-                    "INSERT OR IGNORE INTO questions VALUES (?,?,?,?,?,?,?)",
+                    "INSERT INTO questions VALUES (%s,%s,%s,%s,%s,%s,%s) ON CONFLICT (id) DO NOTHING",
                     (
                         f"{concept}-q{index}",
                         concept,
@@ -177,8 +181,8 @@ def seed_demo(path):
 
 def main() -> None:
     settings: Settings = Settings.from_env()
-    initialize(settings.database_path)
-    seed_demo(settings.database_path)
+    initialize(settings.database_url)
+    seed_demo(settings.database_url)
     print("Data demo siap.")
 
 

@@ -1,12 +1,19 @@
 name: pace
 services:
-  core-service:
-    build: ./backend
-    env_file: .env
+  database:
+    image: postgres:18-alpine
     environment:
-      DATABASE_PATH: /data/pace.db
+      POSTGRES_DB: pace
+      POSTGRES_USER: pace
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Isi POSTGRES_PASSWORD di .env}
+    command: ["postgres", "-c", "max_connections=20", "-c", "shared_buffers=32MB"]
     volumes:
-      - pace-data:/data
+      - pace-postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pace -d pace"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
     restart: unless-stopped
     mem_limit: 256m
     cpus: 0.5
@@ -15,6 +22,18 @@ services:
       options:
         max-size: "5m"
         max-file: "2"
+  core-service:
+    build: ./backend
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://pace:${POSTGRES_PASSWORD:?Isi POSTGRES_PASSWORD di .env}@database:5432/pace
+    depends_on:
+      database:
+        condition: service_healthy
+    restart: unless-stopped
+    mem_limit: 256m
+    cpus: 0.5
+    logging: *logging
   gateway:
     image: nginx:1.28-alpine
     volumes:
@@ -40,4 +59,4 @@ services:
     cpus: 0.25
     logging: *logging
 volumes:
-  pace-data:
+  pace-postgres:

@@ -1,12 +1,12 @@
 # Deployment PACE ke STB
 
-Panduan deployment layanan PACE menggunakan Docker Compose, Nginx, SQLite, dan Cloudflare Tunnel.
+Panduan deployment layanan PACE menggunakan Docker Compose, Nginx, PostgreSQL 18, dan Cloudflare Tunnel.
 
 ## Menjalankan kontainer
 
 Periksa arsitektur STB dengan `uname -m`, memori dengan `free -h`, serta instalasi Docker dengan `docker version` dan `docker compose version`. Dukungan image dan dependensi pada perangkat perlu diuji lewat build.
 
-Siapkan `.env` mengikuti [README](../README.md#menjalankan-lokal). Gunakan secret baru pada mesin deployment. Dari folder utama repository di STB:
+Siapkan `.env` mengikuti [README](../README.md#menjalankan-lokal). Gunakan secret baru pada mesin deployment, termasuk `POSTGRES_PASSWORD` acak dari `token_urlsafe`. Compose mengarahkan backend ke hostname internal `database:5432`; port database tidak dibuka ke internet. Dari folder utama repository di STB:
 
 ```sh
 docker compose config --quiet
@@ -16,7 +16,7 @@ docker compose exec core-service python -m app.seed
 curl --fail http://127.0.0.1:8080/api/health
 ```
 
-Buat akun `siswa_demo` melalui `POST /api/auth/register` di Swagger pada `http://127.0.0.1:8080/api`, lalu bagikan akun uji secara privat. Database tersimpan pada volume `pace-data`; restart kontainer mempertahankan data. `docker compose down -v` menghapus volume tersebut.
+Buat akun `siswa_demo` melalui `POST /api/auth/register` di Swagger pada `http://127.0.0.1:8080/api`, lalu bagikan akun uji secara privat. Database tersimpan pada volume `pace-postgres`; restart kontainer mempertahankan data. `docker compose down -v` menghapus volume tersebut.
 
 ## Akses publik
 
@@ -37,6 +37,7 @@ Profile `public` memerlukan token tunnel. Uji `/api/health`, `/api`, login, dan 
 
 | Kontainer | Memori | CPU |
 | --- | --- | --- |
+| database | 256 MiB | 0.5 |
 | core-service | 256 MiB | 0.5 |
 | gateway | 64 MiB | 0.25 |
 | tunnel | 128 MiB | 0.25 |
@@ -47,22 +48,23 @@ Gateway membatasi API hingga 10 request/detik dengan burst 20, serta login/regis
 
 ## Backup dan pemulihan
 
-Backup memakai API SQLite agar konsisten saat mode WAL aktif:
+Backup memakai `pg_dump` dengan snapshot PostgreSQL yang konsisten saat aplikasi berjalan:
 
 ```sh
-docker compose cp scripts/backup_db.py core-service:/tmp/backup_db.py
-docker compose exec core-service python /tmp/backup_db.py /data/pace.db /data/pace-backup-01.db
+docker compose exec -T database pg_dump -U pace -d pace -Fc -f /tmp/pace-backup-01.dump
+docker compose exec -T database pg_restore --list /tmp/pace-backup-01.dump
 mkdir -p backups
-docker compose cp core-service:/data/pace-backup-01.db backups/pace-backup-01.db
+docker compose cp database:/tmp/pace-backup-01.dump backups/pace-backup-01.dump
 ```
 
 Gunakan nama baru setiap backup. Script menolak menimpa file dan memeriksa integritas hasilnya. Simpan backup serta `.env` secara privat.
 
-Untuk memulihkan, cadangkan kondisi saat ini dan hentikan semua proses yang memakai database. Jalankan dari folder utama repository:
+Untuk memulihkan, cadangkan kondisi saat ini dan hentikan semua proses yang memakai database. Jalankan dari folder utama repository. Perintah restore berikut mengganti tabel dalam database `pace` dengan isi backup:
 
 ```sh
 docker compose stop core-service
-docker compose run --rm --no-deps --entrypoint python -v ./backups:/backup:ro core-service -c "import sqlite3; source=sqlite3.connect('file:/backup/pace-backup-01.db?mode=ro', uri=True); target=sqlite3.connect('/data/pace.db'); source.backup(target); target.close(); source.close()"
+docker compose cp backups/pace-backup-01.dump database:/tmp/pace-backup-01.dump
+docker compose exec -T database pg_restore -U pace -d pace --clean --if-exists --no-owner --no-acl --single-transaction /tmp/pace-backup-01.dump
 docker compose up -d core-service
 ```
 

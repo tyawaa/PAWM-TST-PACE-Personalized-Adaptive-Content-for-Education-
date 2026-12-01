@@ -1,5 +1,4 @@
 import hmac
-import sqlite3
 from datetime import datetime, timedelta, timezone
 from typing import Annotated, TypedDict, cast
 
@@ -9,7 +8,7 @@ from fastapi.security import APIKeyHeader, HTTPAuthorizationCredentials, HTTPBea
 from pwdlib import PasswordHash
 
 from .config import Settings
-from .database import connect
+from .database import DatabaseRow, connect
 from .schemas import UserIdentity
 
 passwords: PasswordHash = PasswordHash.recommended()
@@ -56,9 +55,9 @@ def current_user(
                 options={"require": ["sub", "iat", "exp"]},
             ),
         )
-        with connect(settings.database_path) as db:
-            user: sqlite3.Row | None = db.execute(
-                "SELECT id, username, name FROM users WHERE id=? AND partner_id IS NULL",
+        with connect(settings.database_url) as db:
+            user: DatabaseRow | None = db.execute(
+                "SELECT id, username, name FROM users WHERE id=%s AND partner_id IS NULL",
                 (claims["sub"],),
             ).fetchone()
         if user is None:
@@ -70,9 +69,7 @@ def current_user(
         ) from None
 
 
-def current_partner(
-    request: Request, key: Annotated[str | None, Depends(api_key_header)]
-) -> str:
+def current_partner(request: Request, key: Annotated[str | None, Depends(api_key_header)]) -> str:
     settings: Settings = request.app.state.settings
     for partner, configured in settings.partner_keys.items():
         if key and hmac.compare_digest(key.encode(), configured.encode()):

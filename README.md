@@ -17,10 +17,10 @@ Pemakaian API minimal dua kelompok lain dikerjakan pada Tugas 3. Mitra belum dit
 ## Arsitektur
 
 ```text
-Klien -> Cloudflare Tunnel -> Nginx -> FastAPI -> SQLite
+Klien -> Cloudflare Tunnel -> Nginx -> FastAPI -> PostgreSQL
 ```
 
-FastAPI menjalankan logika asesmen dan rekomendasi. Nginx membatasi request. SQLite menyimpan akun, katalog, sesi asesmen, dan progres pada volume Docker `pace-data`. Core, gateway, dan tunnel berjalan sebagai kontainer terpisah dengan batas CPU/memori.
+FastAPI menjalankan logika asesmen dan rekomendasi. Nginx membatasi request. PostgreSQL 18 menyimpan akun, katalog, sesi asesmen, dan progres pada volume Docker `pace-postgres`. Database, core, gateway, dan tunnel berjalan sebagai kontainer terpisah dengan batas CPU/memori.
 
 ## Menjalankan lokal
 
@@ -38,7 +38,15 @@ Copy-Item .env.example .env
 .\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(48))"
 ```
 
-Buka `.env` dan ganti nilai `JWT_SECRET` dengan hasil perintah tadi. Biarkan pengaturan lainnya seperti contoh untuk menjalankan backend lokal.
+Buka `.env` dan ganti `JWT_SECRET` dengan hasil perintah tadi. Buat secret acak lain untuk `POSTGRES_PASSWORD`, lalu gunakan password yang sama pada `DATABASE_URL`. Gunakan hasil `token_urlsafe` agar password aman dipakai langsung di URL.
+
+Backend memerlukan PostgreSQL yang sudah berjalan. Untuk menjalankan database melalui Docker dan backend melalui Python lokal:
+
+```powershell
+docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --wait database
+```
+
+Override lokal hanya membuka PostgreSQL pada `127.0.0.1:5432`. Jika memakai PostgreSQL yang sudah terpasang, buat database `pace` dan sesuaikan host, port, user, dan password di `DATABASE_URL`.
 
 ```powershell
 cd backend
@@ -48,7 +56,7 @@ cd backend
 
 Buka `http://127.0.0.1:8000/api`. Buat akun melalui `POST /api/auth/register`, salin `access_token` dari respons, lalu masukkan ke **Authorize > HTTPBearer**. Hentikan server dengan `Ctrl+C`.
 
-Database lokal berada di `backend/data/pace.db`. Seed menambahkan 3 konsep dan 15 soal; aman dijalankan ulang. Materi merupakan data contoh dan ditandai `reviewed: false`.
+Koneksi database mengikuti `DATABASE_URL`; variabel ini wajib diisi. Tabel dibuat otomatis saat backend atau seed dijalankan. Seed menambahkan 3 konsep dan 15 soal; aman dijalankan ulang. Materi merupakan data contoh dan ditandai `reviewed: false`.
 
 Di Linux/macOS, gunakan `.venv/bin/python` dari folder utama repository, atau `../.venv/bin/python` dari folder `backend`. Perintah menyalin konfigurasi: `cp .env.example .env`.
 
@@ -151,10 +159,11 @@ Dari folder utama repository di PowerShell:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r backend\requirements-dev.txt
+$env:TEST_DATABASE_URL = "postgresql://pace:<password>@127.0.0.1:5432/pace_test"
 cd backend
 ..\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ..\.venv\Scripts\python.exe -m ruff check .
 ..\.venv\Scripts\python.exe -m ruff format --check .
 ```
 
-Tes memeriksa login, penilaian, prasyarat, submit berulang/bersamaan, kepemilikan sesi, pemisahan mitra, dan persistensi progres.
+Buat database PostgreSQL `pace_test` terlebih dahulu. Tes memerlukan `TEST_DATABASE_URL`, memakai schema acak terpisah yang dihapus setelah selesai, dan tidak memakai tabel aplikasi. Tes memeriksa login, penilaian, prasyarat, submit berulang/bersamaan, kepemilikan sesi, pemisahan mitra, dan persistensi progres.

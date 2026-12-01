@@ -1,13 +1,11 @@
 import json
-import sqlite3
 import uuid
 from datetime import datetime, timezone
-from pathlib import Path
 from typing import cast
 
 from fastapi import HTTPException
 
-from .database import connect
+from .database import DatabaseConnection, DatabaseRow, connect
 from .schemas import (
     Answer,
     AssessmentResult,
@@ -29,15 +27,15 @@ def now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
-def progress_map(db: sqlite3.Connection, user_id: str) -> dict[str, ProgressRecord]:
+def progress_map(db: DatabaseConnection, user_id: str) -> dict[str, ProgressRecord]:
     return {
         row["concept_id"]: cast(ProgressRecord, dict(row))
-        for row in db.execute("SELECT * FROM progress WHERE user_id=?", (user_id,))
+        for row in db.execute("SELECT * FROM progress WHERE user_id=%s", (user_id,))
     }
 
 
 def prerequisites(
-    db: sqlite3.Connection, concept: sqlite3.Row, progress: dict[str, ProgressRecord]
+    db: DatabaseConnection, concept: DatabaseRow, progress: dict[str, ProgressRecord]
 ) -> list[str]:
     missing: list[str] = []
     identifier: str | None = concept["prerequisite_id"]
@@ -49,8 +47,8 @@ def prerequisites(
         saved: ProgressRecord | None = progress.get(identifier)
         if saved is None or saved["status"] != "mastered":
             missing.append(identifier)
-        row: sqlite3.Row | None = db.execute(
-            "SELECT * FROM concepts WHERE id=?", (identifier,)
+        row: DatabaseRow | None = db.execute(
+            "SELECT * FROM concepts WHERE id=%s", (identifier,)
         ).fetchone()
         if row is None:
             raise HTTPException(503, "Konsep prasyarat tidak ditemukan.")
@@ -58,8 +56,8 @@ def prerequisites(
     return list(reversed(missing))
 
 
-def get_progress(path: Path, user_id: str) -> list[ConceptProgress]:
-    with connect(path) as db:
+def get_progress(database_url: str, user_id: str) -> list[ConceptProgress]:
+    with connect(database_url) as db:
         progress: dict[str, ProgressRecord] = progress_map(db, user_id)
         items: list[ConceptProgress] = []
         for concept in db.execute("SELECT * FROM concepts ORDER BY position, id"):
@@ -77,8 +75,8 @@ def get_progress(path: Path, user_id: str) -> list[ConceptProgress]:
         return items
 
 
-def recommendations(path: Path, user_id: str) -> Recommendations:
-    progress: list[ConceptProgress] = get_progress(path, user_id)
+def recommendations(database_url: str, user_id: str) -> Recommendations:
+    progress: list[ConceptProgress] = get_progress(database_url, user_id)
     practice: list[ConceptProgress] = [
         concept
         for concept in progress
@@ -110,10 +108,10 @@ def recommendations(path: Path, user_id: str) -> Recommendations:
     }
 
 
-def create_assessment(path: Path, user_id: str, concept_id: str) -> AssessmentView:
-    with connect(path) as db:
-        concept: sqlite3.Row | None = db.execute(
-            "SELECT * FROM concepts WHERE id=?", (concept_id,)
+def create_assessment(database_url: str, user_id: str, concept_id: str) -> AssessmentView:
+    with connect(database_url) as db:
+        concept: DatabaseRow | None = db.execute(
+            "SELECT * FROM concepts WHERE id=%s", (concept_id,)
         ).fetchone()
         if concept is None:
             raise HTTPException(404, "Konsep tidak ditemukan.")
@@ -129,7 +127,7 @@ def create_assessment(path: Path, user_id: str, concept_id: str) -> AssessmentVi
         questions: list[QuestionRecord] = [
             cast(QuestionRecord, dict(question))
             for question in db.execute(
-                "SELECT * FROM questions WHERE concept_id=? ORDER BY id", (concept_id,)
+                "SELECT * FROM questions WHERE concept_id=%s ORDER BY id", (concept_id,)
             )
         ]
         if len(questions) < MIN_QUESTIONS:
@@ -143,22 +141,20 @@ def create_assessment(path: Path, user_id: str, concept_id: str) -> AssessmentVi
         }
         db.execute(
             "INSERT INTO assessments "
-            "(id,user_id,concept_id,snapshot_json,created_at) VALUES (?,?,?,?,?)",
+            "(id,user_id,concept_id,snapshot_json,created_at) VALUES (%s,%s,%s,%s,%s)",
             (identifier, user_id, concept_id, json.dumps(snapshot), now()),
         )
-    return get_assessment(path, user_id, identifier)
+    return get_assessment(database_url, user_id, identifier)
 
 
-def get_assessment(path: Path, user_id: str, identifier: str) -> AssessmentView:
-    with connect(path) as db:
-        row: sqlite3.Row | None = db.execute(
-            "SELECT * FROM assessments WHERE id=? AND user_id=?", (identifier, user_id)
+def get_assessment(database_url: str, user_id: str, identifier: str) -> AssessmentView:
+    with connect(database_url) as db:
+        row: DatabaseRow | None = db.execute(
+            "SELECT * FROM assessments WHERE id=%s AND user_id=%s", (identifier, user_id)
         ).fetchone()
         if row is None:
             raise HTTPException(404, "Asesmen tidak ditemukan.")
-        snapshot: AssessmentSnapshot = cast(
-            AssessmentSnapshot, json.loads(row["snapshot_json"])
-        )
+        snapshot: AssessmentSnapshot = cast(AssessmentSnapshot, json.loads(row["snapshot_json"]))
         return {
             "id": row["id"],
             "concept_id": row["concept_id"],
@@ -223,21 +219,15 @@ def _grade_assessment(
 
 
 def _save_progress(
-    db: sqlite3.Connection, assessment: sqlite3.Row, result: AssessmentResult
+    db: DatabaseConnection, assessment: DatabaseRow, result: AssessmentResult
 ) -> None:
     # Progres tetap pakai hasil sesi terbaru, meski sesi lama baru dikirim.
-    latest: sqlite3.Row | None = db.execute(
-        "SELECT a.sequence FROM progress p JOIN assessments a ON a.id=p.assessment_id "
-        "WHERE p.user_id=? AND p.concept_id=?",
-        (assessment["user_id"], assessment["concept_id"]),
-    ).fetchone()
-    if latest is not None and assessment["sequence"] <= latest["sequence"]:
-        return
     db.execute(
-        "INSERT INTO progress VALUES (?,?,?,?,?,?) "
+        "INSERT INTO progress AS saved VALUES (%s,%s,%s,%s,%s,%s) "
         "ON CONFLICT(user_id,concept_id) DO UPDATE SET "
         "status=excluded.status,score=excluded.score,"
-        "assessment_id=excluded.assessment_id,updated_at=excluded.updated_at",
+        "assessment_id=excluded.assessment_id,updated_at=excluded.updated_at "
+        "WHERE (SELECT sequence FROM assessments WHERE id=saved.assessment_id) < %s",
         (
             assessment["user_id"],
             assessment["concept_id"],
@@ -245,23 +235,21 @@ def _save_progress(
             result["score"],
             result["assessment_id"],
             result["submitted_at"],
+            assessment["sequence"],
         ),
     )
 
 
 def submit_assessment(
-    path: Path, user_id: str, identifier: str, answers: list[Answer]
+    database_url: str, user_id: str, identifier: str, answers: list[Answer]
 ) -> AssessmentResult:
-    submitted: dict[str, int] = {
-        answer.question_id: answer.selected_index for answer in answers
-    }
+    submitted: dict[str, int] = {answer.question_id: answer.selected_index for answer in answers}
     if len(submitted) != len(answers):
         raise HTTPException(422, "Jawaban untuk soal yang sama tidak boleh berulang.")
     canonical: str = json.dumps(submitted, sort_keys=True)
-    with connect(path) as db:
-        db.execute("BEGIN IMMEDIATE")
-        row: sqlite3.Row | None = db.execute(
-            "SELECT * FROM assessments WHERE id=? AND user_id=?", (identifier, user_id)
+    with connect(database_url) as db:
+        row: DatabaseRow | None = db.execute(
+            "SELECT * FROM assessments WHERE id=%s AND user_id=%s FOR UPDATE", (identifier, user_id)
         ).fetchone()
         if row is None:
             raise HTTPException(404, "Asesmen tidak ditemukan.")
@@ -269,29 +257,28 @@ def submit_assessment(
             if row["answers_json"] != canonical:
                 raise HTTPException(409, "Asesmen telah dikirim; buat sesi baru untuk mengulang.")
             return cast(AssessmentResult, json.loads(row["result_json"]))
-        snapshot: AssessmentSnapshot = cast(
-            AssessmentSnapshot, json.loads(row["snapshot_json"])
-        )
+        snapshot: AssessmentSnapshot = cast(AssessmentSnapshot, json.loads(row["snapshot_json"]))
         _validate_answers(snapshot["questions"], submitted)
         result: AssessmentResult = _grade_assessment(
             identifier, row["concept_id"], snapshot, submitted, now()
         )
         db.execute(
-            "UPDATE assessments SET answers_json=?,result_json=?,submitted_at=? WHERE id=?",
+            "UPDATE assessments SET answers_json=%s,result_json=%s,submitted_at=%s WHERE id=%s",
             (canonical, json.dumps(result), result["submitted_at"], identifier),
         )
         _save_progress(db, row, result)
     return result
 
 
-def partner_learner(path: Path, partner_id: str, learner_ref: str) -> str:
-    with connect(path) as db:
+def partner_learner(database_url: str, partner_id: str, learner_ref: str) -> str:
+    with connect(database_url) as db:
         db.execute(
-            "INSERT OR IGNORE INTO users (id,name,partner_id,learner_ref) VALUES (?,?,?,?)",
+            "INSERT INTO users (id,name,partner_id,learner_ref) VALUES (%s,%s,%s,%s) "
+            "ON CONFLICT (partner_id,learner_ref) DO NOTHING",
             (str(uuid.uuid4()), "Partner learner", partner_id, learner_ref),
         )
-        learner: sqlite3.Row = db.execute(
-            "SELECT id FROM users WHERE partner_id=? AND learner_ref=?",
+        learner: DatabaseRow = db.execute(
+            "SELECT id FROM users WHERE partner_id=%s AND learner_ref=%s",
             (partner_id, learner_ref),
         ).fetchone()
         return cast(str, learner["id"])

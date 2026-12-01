@@ -1,36 +1,53 @@
 import json
-import tempfile
+import os
 import unittest
+import uuid
+from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
 
 import jwt
-from fastapi.testclient import TestClient
-
 from app.config import Settings
 from app.database import connect
 from app.main import create_app
 from app.seed import seed_demo
+from fastapi.testclient import TestClient
+from psycopg import sql
+from psycopg.conninfo import make_conninfo
+
+
+@contextmanager
+def isolated_database(database_url: str) -> Iterator[str]:
+    """Create and remove only this test run's unique schema on a real PostgreSQL server."""
+    schema: str = "pace_test_" + uuid.uuid4().hex
+    with connect(database_url) as db:
+        db.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(schema)))
+    try:
+        yield make_conninfo(database_url, options=f"-csearch_path={schema}")
+    finally:
+        with connect(database_url) as db:
+            db.execute(sql.SQL("DROP SCHEMA {} CASCADE").format(sql.Identifier(schema)))
 
 
 class PaceAPITest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.tmp = tempfile.TemporaryDirectory()
+        cls.database = isolated_database(os.environ["TEST_DATABASE_URL"])
+        cls.database_url = cls.database.__enter__()
+        cls.addClassCleanup(cls.database.__exit__, None, None, None)
         cls.settings = Settings(
-            Path(cls.tmp.name) / "pace.db",
+            cls.database_url,
             "s" * 48,
             {"group-a": "a" * 40, "group-b": "b" * 40},
         )
         cls.client = TestClient(create_app(cls.settings))
         cls.client.__enter__()
-        seed_demo(cls.settings.database_path)
+        seed_demo(cls.settings.database_url)
 
     @classmethod
     def tearDownClass(cls):
         cls.client.__exit__(None, None, None)
-        cls.tmp.cleanup()
 
     def account(self, suffix=""):
         username = "siswa_" + self._testMethodName.lower() + suffix
@@ -51,10 +68,10 @@ class PaceAPITest(unittest.TestCase):
         return response.json()
 
     def answers(self, assessment, correct=5):
-        with connect(self.settings.database_path) as db:
+        with connect(self.settings.database_url) as db:
             snapshot = db.execute(
-                "SELECT snapshot_json FROM assessments WHERE id=?", (assessment["id"],)
-            ).fetchone()[0]
+                "SELECT snapshot_json FROM assessments WHERE id=%s", (assessment["id"],)
+            ).fetchone()["snapshot_json"]
         return {
             "answers": [
                 {
@@ -83,12 +100,21 @@ class PaceAPITest(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertNotIn("password_hash", response.text)
+        duplicate = self.client.post(
+            "/api/auth/register",
+            json={
+                "name": "Siswa Uji",
+                "username": account["user"]["username"],
+                "password": "Test-only-123!",
+            },
+        )
+        self.assertEqual(duplicate.status_code, 409)
         self.assertEqual(self.client.get("/api/me", headers=headers).status_code, 200)
         self.assertEqual(self.client.get("/api/progress").status_code, 401)
-        with connect(self.settings.database_path) as db:
+        with connect(self.settings.database_url) as db:
             password_hash = db.execute(
-                "SELECT password_hash FROM users WHERE id=?", (account["user"]["id"],)
-            ).fetchone()[0]
+                "SELECT password_hash FROM users WHERE id=%s", (account["user"]["id"],)
+            ).fetchone()["password_hash"]
         self.assertTrue(password_hash.startswith("$argon2"))
         invalid = self.client.post("/api/auth/login", json={"username": "abc", "password": "short"})
         self.assertEqual(invalid.status_code, 422)
@@ -147,10 +173,10 @@ class PaceAPITest(unittest.TestCase):
         replay = self.submit(assessment, headers, 4)
         self.assertEqual(first.json(), replay.json())
         self.assertEqual(self.submit(assessment, headers, 3).status_code, 409)
-        with connect(self.settings.database_path) as db:
+        with connect(self.settings.database_url) as db:
             count = db.execute(
-                "SELECT COUNT(*) FROM progress WHERE assessment_id=?", (assessment["id"],)
-            ).fetchone()[0]
+                "SELECT COUNT(*) AS count FROM progress WHERE assessment_id=%s", (assessment["id"],)
+            ).fetchone()["count"]
         self.assertEqual(count, 1)
 
     def test_concurrent_replay_is_idempotent(self):
@@ -167,6 +193,19 @@ class PaceAPITest(unittest.TestCase):
             first, second = executor.map(send, range(2))
         self.assertEqual(first.status_code, 200)
         self.assertEqual(first.json(), second.json())
+
+    def test_concurrent_sessions_preserve_newest_progress(self) -> None:
+        _, headers = self.account()
+        older, newer = self.assessment(headers), self.assessment(headers)
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            first = executor.submit(self.submit, older, headers, 0)
+            second = executor.submit(self.submit, newer, headers, 5)
+            self.assertEqual(first.result().status_code, 200)
+            self.assertEqual(second.result().status_code, 200)
+        progress = self.client.get("/api/progress", headers=headers).json()["items"]
+        selected = next(item for item in progress if item["concept_id"] == "daily-vocabulary")
+        self.assertEqual(selected["assessment_id"], newer["id"])
+        self.assertEqual(selected["score"], 100)
 
     def test_foreign_sessions_hidden_and_user_progress_isolated(self):
         _, first = self.account("a")
@@ -209,7 +248,7 @@ class PaceAPITest(unittest.TestCase):
         _, headers = self.account()
         assessment = self.assessment(headers, "greetings")
         payload = self.answers(assessment)
-        with connect(self.settings.database_path) as db:
+        with connect(self.settings.database_url) as db:
             db.execute(
                 "UPDATE questions SET correct_index=(correct_index+1)%4 WHERE concept_id='greetings'"
             )
@@ -219,7 +258,7 @@ class PaceAPITest(unittest.TestCase):
             )
             self.assertEqual(result.json()["score"], 100)
         finally:
-            with connect(self.settings.database_path) as db:
+            with connect(self.settings.database_url) as db:
                 db.execute(
                     "UPDATE questions SET correct_index=(correct_index+3)%4 WHERE concept_id='greetings'"
                 )
@@ -266,7 +305,7 @@ class PaceAPITest(unittest.TestCase):
         self.assertEqual(selected["status"], "mastered")
 
     def test_demo_seed_idempotent_and_empty_unknown_catalog(self):
-        seed_demo(self.settings.database_path)
+        seed_demo(self.settings.database_url)
         self.assertEqual(len(self.client.get("/api/concepts").json()["items"]), 3)
         self.assertEqual(
             self.client.get("/api/concepts", params={"topic": "unknown"}).json()["items"], []
@@ -276,13 +315,13 @@ class PaceAPITest(unittest.TestCase):
         self.assertFalse(materials[0]["reviewed"])
 
     def test_empty_database_is_valid_and_missing_questions_rejected(self):
-        with tempfile.TemporaryDirectory() as directory:
-            settings = Settings(Path(directory) / "empty.db", "t" * 48)
+        with isolated_database(self.settings.database_url) as database_url:
+            settings = Settings(database_url, "t" * 48)
             with TestClient(create_app(settings)) as client:
                 self.assertEqual(client.get("/api/health").status_code, 200)
                 self.assertEqual(client.get("/api/concepts").json(), {"items": []})
         _, headers = self.account()
-        with connect(self.settings.database_path) as db:
+        with connect(self.settings.database_url) as db:
             db.execute(
                 "INSERT INTO concepts VALUES ('empty','Empty','demo','vocabulary',4,NULL,99)"
             )
@@ -292,15 +331,18 @@ class PaceAPITest(unittest.TestCase):
             )
             self.assertEqual(response.status_code, 409)
         finally:
-            with connect(self.settings.database_path) as db:
+            with connect(self.settings.database_url) as db:
                 db.execute("DELETE FROM concepts WHERE id='empty'")
 
     def test_invalid_configuration_fails_closed(self):
+        for database_url in ["", "not-a-postgresql-connection", "postgresql://localhost"]:
+            with self.assertRaises(ValueError):
+                Settings(database_url, "s" * 48)
         for secret in ["", "short", "CHANGE_ME" * 8]:
             with self.assertRaises(ValueError):
-                Settings(Path("unused"), secret)
+                Settings("postgresql://localhost/unused", secret)
         with self.assertRaises(ValueError):
-            Settings(Path("unused"), "s" * 48, {"a": "k" * 40, "b": "k" * 40})
+            Settings("postgresql://localhost/unused", "s" * 48, {"a": "k" * 40, "b": "k" * 40})
 
 
 if __name__ == "__main__":

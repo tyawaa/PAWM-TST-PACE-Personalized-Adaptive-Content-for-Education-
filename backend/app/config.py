@@ -4,17 +4,27 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from dotenv import load_dotenv
+from psycopg import ProgrammingError
+from psycopg.conninfo import conninfo_to_dict
 
 
 @dataclass(frozen=True)
 class Settings:
-    database_path: Path
+    database_url: str
     jwt_secret: str
     partner_keys: dict[str, str] = field(default_factory=dict)
     token_minutes: int = 60
     allowed_origins: tuple[str, ...] = ()
 
     def __post_init__(self):
+        if not self.database_url:
+            raise ValueError("DATABASE_URL wajib diisi dengan koneksi PostgreSQL.")
+        try:
+            params: dict[str, str] = conninfo_to_dict(self.database_url)
+        except ProgrammingError:
+            raise ValueError("DATABASE_URL harus berupa koneksi PostgreSQL yang valid.") from None
+        if not params.get("dbname"):
+            raise ValueError("DATABASE_URL harus menyertakan nama database PostgreSQL.")
         if len(self.jwt_secret) < 32 or self.jwt_secret.startswith("CHANGE_ME"):
             raise ValueError("JWT_SECRET harus berupa rahasia acak, minimal 32 karakter.")
         if self.token_minutes < 1:
@@ -36,7 +46,7 @@ class Settings:
     def from_env(cls):
         load_dotenv(Path(__file__).resolve().parents[2] / ".env")
         return cls(
-            database_path=Path(os.getenv("DATABASE_PATH", "data/pace.db")),
+            database_url=os.getenv("DATABASE_URL", ""),
             jwt_secret=os.getenv("JWT_SECRET", ""),
             partner_keys=json.loads(os.getenv("PARTNER_API_KEYS", "{}")),
             token_minutes=int(os.getenv("TOKEN_MINUTES", "60")),
