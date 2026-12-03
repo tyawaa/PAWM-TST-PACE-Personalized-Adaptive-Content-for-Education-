@@ -25,6 +25,12 @@ services:
   core-service:
     build: ./backend
     env_file: .env
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=10)"]
+      interval: 30s
+      timeout: 20s
+      start_period: 60s
+      retries: 3
     environment:
       DATABASE_URL: postgresql://pace:${POSTGRES_PASSWORD:?Isi POSTGRES_PASSWORD di .env}@database:5432/pace
     depends_on:
