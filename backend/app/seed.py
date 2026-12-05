@@ -7,6 +7,9 @@ ConceptSeed = tuple[str, str, str, str, int, str | None, int]
 MaterialSeed = tuple[str, str, str, str]
 QuestionSeed = tuple[str, list[str], int, str]
 
+FOOD_CONCEPT_ID: str = "food-vocabulary"
+FOOD_CONTENT_VERSION: int = 2
+
 CONCEPTS: list[ConceptSeed] = [
     ("greetings", "Greetings and introductions", "introductions", "vocabulary", 4, None, 1),
     ("daily-vocabulary", "Daily activities", "daily-routines", "vocabulary", 4, None, 2),
@@ -20,7 +23,7 @@ CONCEPTS: list[ConceptSeed] = [
         3,
     ),
     ("travel-vocabulary", "Travel vocabulary", "travel", "vocabulary", 4, None, 4),
-    ("food-vocabulary", "Food vocabulary", "food", "vocabulary", 4, None, 5),
+    (FOOD_CONCEPT_ID, "Food vocabulary", "food", "vocabulary", 4, None, 5),
 ]
 
 MATERIALS: list[MaterialSeed] = [
@@ -63,17 +66,23 @@ MATERIALS: list[MaterialSeed] = [
     ),
     (
         "food-vocabulary-material",
-        "food-vocabulary",
-        "Kosakata bahasa Inggris untuk makanan dan porsi",
-        "Di daftar makanan: menu berarti daftar makanan, dish berarti hidangan, "
-        "ingredient berarti bahan, dan serving berarti porsi.\n\n"
-        "Rasa makanan: sweet berarti manis, salty berarti asin, dan spicy berarti pedas.\n\n"
-        "Kandungan per porsi: sugar berarti gula, salt berarti garam, dan fat berarti lemak. "
-        "Pada label 'per serving', angka yang ditampilkan berlaku untuk satu porsi. "
-        "Huruf 'g' berarti gram.\n\n"
-        "Contoh: 'Fried rice is my favorite dish.' (Nasi goreng adalah hidangan favorit saya.) "
-        "'Chili is an ingredient.' (Cabai adalah salah satu bahan.) "
-        "'How much sugar is in one serving?' (Berapa banyak gula dalam satu porsi?)",
+        FOOD_CONCEPT_ID,
+        "Bahasa Inggris untuk mencatat makanan di BatasKu",
+        "Pilih makanan di tab Catat. Di food catalog (katalog makanan), cari fried rice "
+        "(nasi goreng) atau sweet iced tea (es teh manis). One serving berarti satu porsi. "
+        "Untuk nasi goreng, contohnya one plate (satu piring). Untuk es teh manis, "
+        "contohnya one glass (satu gelas).\n\n"
+        "Baca kandungan per serving (per porsi). Sugar berarti gula, salt berarti garam, "
+        "fat berarti lemak, caffeine berarti kafein, dan alcohol berarti alkohol. "
+        "Gula, garam, lemak, dan alkohol ditulis dalam g (gram). Kafein ditulis dalam mg "
+        "(miligram). 'Sugar: 22 g per serving' berarti ada 22 gram gula dalam satu porsi. "
+        "Kalau angka ditandai estimated, itu artinya perkiraan.\n\n"
+        "Catat porsimu. 'I had one serving of fried rice.' artinya 'Saya makan satu "
+        "porsi nasi goreng.' Kalau kamu minum dua gelas es teh manis dan satu porsinya "
+        "satu gelas, catat two servings (dua porsi).\n\n"
+        "Lihat ringkasan di Beranda. Daily limit berarti batas harian, consumed berarti "
+        "jumlah yang sudah dikonsumsi, dan remaining berarti sisa dari batas harian. "
+        "'How much is left today?' artinya 'Berapa yang tersisa hari ini?'",
     ),
 ]
 
@@ -271,107 +280,116 @@ QUESTION_SETS: dict[str, list[QuestionSeed]] = {
             "Where is the exit? berarti Di mana pintu keluarnya?",
         ),
     ],
-    "food-vocabulary": [
+    FOOD_CONCEPT_ID: [
         (
-            "'One serving' berarti ...",
-            ["Satu sendok", "Satu hidangan", "Satu porsi", "Satu bahan"],
+            "Di tab Catat, kamu ingin mencari nasi goreng. Nama bahasa Inggrisnya apa?",
+            ["Sweet iced tea", "One plate", "Fried rice", "Food catalog"],
             2,
-            "Serving berarti porsi. One serving berarti satu porsi.",
+            "Fried rice berarti nasi goreng.",
         ),
         (
-            "Kamu ingin tahu kandungan gula. Kolom mana yang perlu kamu baca?",
-            ["Sugar", "Salt", "Fat", "Serving"],
+            "Kamu melihat 'Serving: one plate' pada nasi goreng. Berapa ukuran satu porsinya?",
+            ["Satu piring", "Satu gelas", "Dua piring", "Satu gram"],
             0,
-            "Sugar berarti gula. Kolom sugar menampilkan jumlah gula pada makanan.",
+            "One plate berarti satu piring. Serving menunjukkan ukuran satu porsi.",
         ),
         (
-            "'This soup contains salt.' Apa arti salt?",
-            ["Lemak", "Gula", "Porsi", "Garam"],
+            "Satu porsi es teh manis adalah satu gelas. Kamu minum dua gelas. Apa yang dicatat?",
+            ["One serving", "One plate", "Two grams", "Two servings"],
             3,
-            "Salt berarti garam. Kalimat ini berarti sup tersebut mengandung garam.",
+            "Two servings berarti dua porsi. Dua gelas dihitung sebagai dua porsi di contoh ini.",
         ),
         (
-            "'How much fat is in one serving?' Informasi apa yang ditanyakan?",
-            ["Garam per porsi", "Lemak per porsi", "Gula per porsi", "Jumlah porsi"],
-            1,
-            "Fat berarti lemak. In one serving berarti dalam satu porsi.",
-        ),
-        (
-            "'Fried rice is my favorite dish.' Apa arti dish dalam kalimat ini?",
-            ["Hidangan", "Porsi", "Bahan", "Daftar makanan"],
-            0,
-            "Dish berarti hidangan. Pada contoh ini, hidangan favoritnya adalah nasi goreng.",
-        ),
-        (
-            "Di restoran, kamu ingin melihat daftar hidangan. Apa yang kamu minta?",
-            ["A serving", "An ingredient", "A dish", "A menu"],
-            3,
-            "A menu berarti daftar makanan yang bisa dipilih atau dipesan.",
-        ),
-        (
-            "'Chili is an ingredient.' Apa peran cabai dalam kalimat ini?",
-            ["Ukuran porsi", "Salah satu bahan", "Nama hidangan", "Daftar makanan"],
-            1,
-            "An ingredient berarti salah satu bahan yang dipakai untuk membuat makanan.",
-        ),
-        (
-            "'This mango is sweet.' Bagaimana rasa mangga itu?",
-            ["Asin", "Pedas", "Manis", "Pahit"],
-            2,
-            "Sweet berarti manis. Kalimat ini mengatakan bahwa rasa mangganya manis.",
-        ),
-        (
-            "Rasa keripik ini asin. Lengkapi: 'These chips are ...'",
-            ["sweet", "spicy", "hot", "salty"],
-            3,
-            "Salty berarti asin dan digunakan untuk menjelaskan rasa makanan.",
-        ),
-        (
-            "'The chili sauce is spicy.' Bagaimana rasa sambalnya?",
-            ["Pedas", "Manis", "Asin", "Hambar"],
-            0,
-            "Spicy berarti pedas. Kalimat ini menggambarkan rasa sambal.",
-        ),
-        (
-            "Label minuman berbunyi 'Sugar: 4 g per serving'. Apa artinya?",
+            "Label es teh berbunyi 'Sugar: 22 g per serving'. Apa artinya?",
             [
-                "Gula 4 gram per kemasan",
-                "Gula 4 gram per porsi",
-                "Garam 4 gram per porsi",
-                "4 porsi",
+                "Garam 22 gram per porsi",
+                "Gula 22 gram per porsi",
+                "Gula 22 mg per porsi",
+                "22 porsi",
             ],
             1,
             "Sugar berarti gula, g berarti gram, dan per serving berarti per porsi.",
         ),
         (
-            "Katalog menulis 'Serving: one bowl'. Seperti apa ukuran satu porsinya?",
-            ["Satu sendok", "Satu gelas", "Satu mangkuk", "Satu potong"],
-            2,
-            "One bowl berarti satu mangkuk. Itulah ukuran satu porsi pada contoh ini.",
-        ),
-        (
-            "'Two servings' berarti ...",
-            ["Dua porsi", "Dua bahan", "Dua gram", "Dua daftar makanan"],
+            "Kamu ingin membaca kandungan garam pada nasi goreng. Kolom mana yang kamu cari?",
+            ["Salt", "Sugar", "Fat", "Serving"],
             0,
-            "Two berarti dua dan servings berarti porsi dalam bentuk jamak.",
+            "Salt berarti garam.",
         ),
         (
-            "Kamu mau bertanya jumlah garam dalam satu porsi. Kalimat mana yang tepat?",
+            "Pada label nasi goreng ada tulisan 'Fat: 18 g'. Kandungan apa yang ditampilkan?",
+            ["Gula", "Garam", "Kafein", "Lemak"],
+            3,
+            "Fat berarti lemak. Pada contoh ini, satu porsi mengandung 18 gram lemak.",
+        ),
+        (
+            "Di katalog minuman tertulis 'Caffeine: 30 mg'. Apa yang sedang kamu baca?",
+            ["30 gram kafein", "30 miligram kafein", "30 miligram gula", "30 gram garam"],
+            1,
+            "Caffeine berarti kafein dan mg berarti miligram.",
+        ),
+        (
+            "Pada ringkasan BatasKu ada kolom 'Alcohol'. Apa artinya?",
+            ["Lemak", "Kafein", "Alkohol", "Garam"],
+            2,
+            "Alcohol berarti alkohol. BatasKu menampilkan jumlahnya dalam gram.",
+        ),
+        (
+            "Angka di katalog diberi keterangan 'Estimated'. Bagaimana kamu membacanya?",
+            ["Sudah dikonsumsi", "Batas harian", "Sisa hari ini", "Perkiraan"],
+            3,
+            "Estimated berarti perkiraan.",
+        ),
+        (
+            "Kamu mau tahu batas untuk hari ini. Istilah mana yang cocok di Beranda?",
+            ["Daily limit", "One serving", "Food catalog", "Consumed"],
+            0,
+            "Daily limit berarti batas harian.",
+        ),
+        (
+            "Di ringkasan gula tertulis 'Consumed: 22 g'. Apa artinya?",
             [
-                "How much sugar is in one serving?",
-                "How much salt is in one serving?",
-                "How much fat is in one serving?",
-                "How many servings are on the table?",
+                "Sisa gula adalah 22 gram",
+                "Gula yang sudah dikonsumsi adalah 22 gram",
+                "Batas gula adalah 22 gram",
+                "Ukuran satu porsi adalah 22 gram",
             ],
             1,
-            "Tanyakan 'How much salt is in one serving?' karena salt berarti garam.",
+            "Consumed menunjukkan jumlah yang sudah dikonsumsi.",
         ),
         (
-            "Label contoh berbunyi 'Fat: 3 g, Sugar: 1 g, Salt: 0.5 g per serving'. "
-            "Berapa gram lemak dalam satu porsi?",
-            ["1 gram", "0,5 gram", "4,5 gram", "3 gram"],
+            "Kamu ingin melihat sisa dari batas harian. Kata mana yang kamu cari di ringkasan?",
+            ["Serving", "Consumed", "Remaining", "Estimated"],
+            2,
+            "Remaining berarti sisa dari batas harian setelah asupan yang tercatat dihitung.",
+        ),
+        (
+            "Kamu melihat 'Serving: one glass' pada es teh. Bagaimana ukuran satu porsinya?",
+            ["Satu gelas", "Satu piring", "Dua gelas", "Satu gram"],
+            0,
+            "One glass berarti satu gelas.",
+        ),
+        (
+            "Kamu baru makan satu porsi nasi goreng. Kalimat mana yang cocok untuk catatanmu?",
+            [
+                "I had two servings of fried rice.",
+                "I had one serving of fried rice.",
+                "I had one serving of sweet iced tea.",
+                "I had two servings of sweet iced tea.",
+            ],
+            1,
+            "I had one serving of fried rice berarti saya makan satu porsi nasi goreng.",
+        ),
+        (
+            "'How much is left today?' Apa yang kamu tanyakan saat membuka Beranda BatasKu?",
+            [
+                "Apa nama makanan ini?",
+                "Berapa ukuran satu porsi?",
+                "Berapa yang sudah dicatat?",
+                "Berapa yang tersisa hari ini?",
+            ],
             3,
-            "Lemak berarti fat. Pada label contoh, angka di samping fat adalah 3 gram.",
+            "How much is left today berarti berapa yang tersisa hari ini. Lihat remaining.",
         ),
     ],
 }
@@ -385,23 +403,37 @@ def seed_demo(database_url: str) -> None:
                 CONCEPTS,
             )
         for identifier, concept, title, content in MATERIALS:
+            version: int = FOOD_CONTENT_VERSION if concept == FOOD_CONCEPT_ID else 1
             db.execute(
-                "INSERT INTO materials VALUES (%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT (id) DO NOTHING",
+                """
+                INSERT INTO materials VALUES (%s,%s,%s,%s,%s,%s,%s,%s)
+                ON CONFLICT (id) DO UPDATE
+                SET title=EXCLUDED.title, content=EXCLUDED.content, version=EXCLUDED.version
+                WHERE materials.version < EXCLUDED.version AND NOT materials.reviewed
+                """,
                 (
                     identifier,
                     concept,
                     title,
                     content,
-                    1,
+                    version,
                     "PACE: contoh internal, menunggu tinjauan pengelola/guru",
                     "Belum ditetapkan",
                     False,
                 ),
             )
         for concept, questions in QUESTION_SETS.items():
+            version = FOOD_CONTENT_VERSION if concept == FOOD_CONCEPT_ID else 1
             for index, (prompt, options, correct, explanation) in enumerate(questions, 1):
                 db.execute(
-                    "INSERT INTO questions VALUES (%s,%s,%s,%s,%s,%s,%s) ON CONFLICT (id) DO NOTHING",
+                    """
+                    INSERT INTO questions VALUES (%s,%s,%s,%s,%s,%s,%s)
+                    ON CONFLICT (id) DO UPDATE
+                    SET prompt=EXCLUDED.prompt, options_json=EXCLUDED.options_json,
+                        correct_index=EXCLUDED.correct_index, explanation=EXCLUDED.explanation,
+                        version=EXCLUDED.version
+                    WHERE questions.version < EXCLUDED.version
+                    """,
                     (
                         f"{concept}-q{index}",
                         concept,
@@ -409,7 +441,7 @@ def seed_demo(database_url: str) -> None:
                         json.dumps(options),
                         correct,
                         explanation,
-                        1,
+                        version,
                     ),
                 )
 
