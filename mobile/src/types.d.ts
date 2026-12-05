@@ -85,6 +85,7 @@ export type LearningLoad = {
   refresh: () => void;
 };
 export type MaterialsResponse = { items: Material[]; notice: string };
+export type GhostingDestination = { name: string; region: string; story: string };
 export type AuthState = {
   session: Session | null;
   notice: string | null;
@@ -103,11 +104,13 @@ export type RootStackParamList = {
   Login: undefined;
   Register: undefined;
   Main: NavigatorScreenParams<TabParamList> | undefined;
+  MuseumSandi: undefined;
   Concept: { concept: Concept };
   Assessment: { assessment: Assessment };
   Result: { result: AssessmentResult; questions: Question[] };
 };
 export type AppNavigation = NativeStackNavigationProp<RootStackParamList>;
+export type MuseumSandiScreenProps = NativeStackScreenProps<RootStackParamList, 'MuseumSandi'>;
 export type ConceptScreenProps = NativeStackScreenProps<RootStackParamList, 'Concept'>;
 export type AssessmentScreenProps = NativeStackScreenProps<RootStackParamList, 'Assessment'>;
 export type ResultScreenProps = NativeStackScreenProps<RootStackParamList, 'Result'>;

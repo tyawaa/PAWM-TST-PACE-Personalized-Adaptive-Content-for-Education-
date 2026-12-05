@@ -12,6 +12,7 @@ import HomeScreen from '../screens/HomeScreen';
 import LearnScreen from '../screens/LearnScreen';
 import ProgressScreen from '../screens/ProgressScreen';
 import ProfileScreen from '../screens/ProfileScreen';
+import MuseumSandiScreen from '../screens/MuseumSandiScreen';
 import ConceptScreen from '../screens/ConceptScreen';
 import AssessmentScreen from '../screens/AssessmentScreen';
 import ResultScreen from '../screens/ResultScreen';
@@ -95,6 +96,7 @@ export default function AppNavigator() {
         {session ? (
           <>
             <Stack.Screen name="Main" component={TabNavigator} />
+            <Stack.Screen name="MuseumSandi" component={MuseumSandiScreen} />
             <Stack.Screen name="Concept" component={ConceptScreen} />
             <Stack.Screen
               name="Assessment"

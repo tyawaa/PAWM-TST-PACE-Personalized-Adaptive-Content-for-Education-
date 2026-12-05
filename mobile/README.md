@@ -12,7 +12,7 @@ Aplikasi belajar bahasa Inggris dengan React Native dan Expo SDK 57. Kode dipisa
 | Layar dan navigasi | Login, daftar, beranda, katalog, materi, latihan, hasil, progres, profil; stack dan empat tab |
 | Login dan form | Username, password, dan nama divalidasi sesuai kontrak backend PACE |
 | API PACE | Register, login, katalog, materi, asesmen, submit, progres, rekomendasi |
-| API dua kelompok lain | Belum diintegrasikan; mitra dan kontrak belum tersedia |
+| API mitra | Detail Museum Sandi dari GHOSTING terhubung; katalog BatasKu menunggu base URL mitra |
 | Domain API publik | Belum dikonfigurasi |
 | APK | Konfigurasi EAS preview tersedia; APK belum dibangun |
 
@@ -98,7 +98,7 @@ Katalog, materi, dan soal dimuat dari API. Kunci jawaban disimpan di server. Mat
 
 ## ApiService.js
 
-Semua URL dan request HTTP berada di src/services/ApiService.js. Screen tidak menyimpan URL API atau API key mitra. Fungsi yang tersedia: login, register, getConcepts, getMaterials, createAssessment, submitAssessment, getProgress, dan getRecommendations.
+Semua URL dan request HTTP berada di `src/services/ApiService.js`. Fungsi `getMuseumSandi` membaca detail destinasi dari GHOSTING. Fungsi `createAssessment` memulai kuis di PACE.
 
 Respons error PACE dibaca dari detail. Request memiliki timeout 12 detik. GET dan submit yang idempotent dapat diulang sekali setelah gangguan jaringan atau HTTP 502/503/504; peringatan retry memakai field terstruktur. Register, login, dan pembuatan sesi tidak diulang otomatis.
 
@@ -108,9 +108,9 @@ Atur EXPO_PUBLIC_API_URL di .env ke URL HTTPS server dengan path /api. Pastikan 
 
 ## API dua kelompok mitra
 
-Integrasi dua kelompok mitra belum tersedia. Integrasi memerlukan base URL, kontrak endpoint, autentikasi, dan kuota dari masing-masing mitra.
+Di Beranda, pilih **Buka Museum Sandi** untuk membaca cerita publik dari `GET https://stw.stei.site/api/ghosting/destinations/gstdest00000042`. Tombol **Mulai Kuis Wisata** membuka sesi `travel-vocabulary` melalui API PACE.
 
-Simpan key rahasia pada layanan integrasi di luar aplikasi mobile. Aplikasi mengakses API mitra melalui layanan tersebut.
+Endpoint publik GHOSTING tidak memerlukan key. Simpan key rahasia untuk API mitra yang memerlukannya pada layanan integrasi di luar aplikasi mobile.
 
 ## Pemeriksaan
 

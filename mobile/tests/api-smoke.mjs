@@ -13,13 +13,14 @@ assert.equal(account.user.username, credentials.username);
 const session = await Api.login(credentials);
 const token = session.access_token;
 const concepts = await Api.getConcepts(token);
-assert.equal(concepts.length, 3);
+assert.ok(concepts.some((concept) => concept.id === 'travel-vocabulary'));
 assert.equal(
   (await Api.getProgress(token)).every((item) => item.status === 'not_assessed'),
   true,
 );
 assert.ok((await Api.getRecommendations(token)).items.length > 0);
 assert.ok((await Api.getMaterials('daily-vocabulary', token)).items.length > 0);
+assert.equal((await Api.createAssessment('travel-vocabulary', token)).questions.length, 15);
 await assert.rejects(
   () => Api.createAssessment('daily-reading', token),
   (error) => error instanceof Api.ApiError && error.status === 409,

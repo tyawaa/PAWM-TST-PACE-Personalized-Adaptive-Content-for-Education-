@@ -6,13 +6,13 @@ Tyara Penelope Lumban Gaol (18224122) dan Daniel Wicaksana Godjali (18224114).
 
 Aplikasi React Native (Expo) tersedia di folder [mobile](mobile/README.md). README aplikasi memuat cara menjalankan emulator Android, akun demo lokal, pengujian, dan persiapan integrasi API dua kelompok.
 
-## Status Tugas 2
+## Status layanan
 
 Backend menyediakan API lokal melalui Uvicorn dan konfigurasi deployment melalui Docker Compose.
 
-Deployment STB dan URL API publik belum tersedia. Akun uji dibuat pada database server deployment.
+Katalog publik tersedia di [API PACE](https://placeholder.stei.site/api/concepts). Akun uji dibuat pada database server deployment.
 
-Pemakaian API minimal dua kelompok lain dikerjakan pada Tugas 3. Mitra belum ditetapkan; endpoint partner di proyek ini menyediakan akses ke layanan PACE.
+PACE menyediakan kuis `travel-vocabulary` untuk GHOSTING dan `food-vocabulary` untuk BatasKu. Lihat [daftar endpoint dan contoh request mitra](docs/API.md#akses-kelompok-lain).
 
 ## Arsitektur
 

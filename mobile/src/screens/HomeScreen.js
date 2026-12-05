@@ -91,6 +91,18 @@ export default function HomeScreen() {
             disabled={data.concepts.length === 0}
           />
         </View>
+        <View style={styles.travelCard}>
+          <View style={styles.travelTitle}>
+            <Ionicons name="location-outline" size={23} color={COLORS.primary} />
+            <Text style={styles.sectionTitle}>Jelajah Wisata</Text>
+          </View>
+          <Button
+            title="Buka Museum Sandi"
+            onPress={() => navigation.navigate('MuseumSandi')}
+            busy={false}
+            disabled={false}
+          />
+        </View>
         <View style={styles.progressCard}>
           <View style={[styles.sectionRow, styles.progressRow]}>
             <Text style={styles.sectionTitle}>Progres belajar</Text>
@@ -172,6 +184,17 @@ const styles = StyleSheet.create({
     marginTop: 11,
     marginBottom: 19,
   },
+  travelCard: {
+    marginHorizontal: 24,
+    marginBottom: 20,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.card,
+    padding: 18,
+    gap: 12,
+  },
+  travelTitle: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   progressCard: {
     marginHorizontal: 24,
     backgroundColor: COLORS.primarySoft,
