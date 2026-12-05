@@ -329,7 +329,7 @@ class PaceAPITest(unittest.TestCase):
 
     def test_demo_seed_idempotent_and_empty_unknown_catalog(self):
         seed_demo(self.settings.database_url)
-        self.assertEqual(len(self.client.get("/api/concepts").json()["items"]), 3)
+        self.assertEqual(len(self.client.get("/api/concepts").json()["items"]), 5)
         self.assertEqual(
             self.client.get("/api/concepts", params={"topic": "unknown"}).json()["items"], []
         )

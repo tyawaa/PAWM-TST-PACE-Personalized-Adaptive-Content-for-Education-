@@ -68,7 +68,7 @@ Contoh bentuk respons 201 (daftar soal disingkat):
 }
 ```
 
-Sesi seed demo sebenarnya memuat lima soal. Simpan ID sesi dan daftar soal dari server; jangan membuat ID sesi sendiri di aplikasi. Sesi hanya dapat dibaca oleh pemiliknya melalui `GET /api/assessments/{id}`. Indeks pilihan dimulai dari nol. Kunci jawaban disimpan pada snapshot server dan tidak dikirim sebelum submit.
+Sesi `daily-vocabulary` pada contoh memuat lima soal. Sesi `travel-vocabulary` dan `food-vocabulary` masing-masing memuat 15 soal. Simpan ID sesi dan daftar soal dari server; jangan membuat ID sesi sendiri di aplikasi. Sesi hanya dapat dibaca oleh pemiliknya melalui `GET /api/assessments/{id}`. Indeks pilihan dimulai dari nol. Kunci jawaban disimpan pada snapshot server dan tidak dikirim sebelum submit.
 
 ## Mengirim jawaban
 

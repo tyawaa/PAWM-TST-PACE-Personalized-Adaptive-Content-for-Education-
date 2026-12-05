@@ -56,7 +56,7 @@ cd backend
 
 Buka `http://127.0.0.1:8000/api/docs`. Buat akun melalui `POST /api/auth/register`, salin `access_token` dari respons, lalu masukkan ke **Authorize > HTTPBearer**. Hentikan server dengan `Ctrl+C`.
 
-Koneksi database mengikuti `DATABASE_URL`; variabel ini wajib diisi. Tabel dibuat otomatis saat backend atau seed dijalankan. Seed menambahkan 3 konsep dan 15 soal; aman dijalankan ulang. Materi merupakan data contoh dan ditandai `reviewed: false`.
+Koneksi database mengikuti `DATABASE_URL`, yang wajib diisi. Tabel dibuat otomatis saat backend atau seed dijalankan. Seed menambahkan 5 konsep dan 45 soal, termasuk 15 soal untuk `travel-vocabulary` dan 15 soal untuk `food-vocabulary`. Seed aman dijalankan ulang. Materi merupakan data contoh dan ditandai `reviewed: false`.
 
 Di Linux/macOS, gunakan `.venv/bin/python` dari folder utama repository, atau `../.venv/bin/python` dari folder `backend`. Perintah menyalin konfigurasi: `cp .env.example .env`.
 
