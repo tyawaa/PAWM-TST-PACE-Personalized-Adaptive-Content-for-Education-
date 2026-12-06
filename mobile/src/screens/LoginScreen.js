@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import PaceMascot from '../components/PaceMascot';
 import { Button, ErrorText, Field, Screen, TextButton } from '../components/Ui';
 import { useAuth } from '../context/AuthContext';
 import { useAppNavigation } from '../hooks/useAppNavigation';
@@ -52,12 +51,12 @@ export default function LoginScreen() {
             </View>
             <Text style={styles.wordmark}>PACE</Text>
           </View>
-          <View style={styles.art}>
-            <Text style={styles.introTitle}>Belajar bahasa Inggris</Text>
-            <PaceMascot size={124} />
+          <View style={styles.intro}>
+            <Text accessibilityRole="header" style={styles.title}>
+              Masuk ke akunmu
+            </Text>
+            <Text style={styles.subtitle}>Lanjutkan materi dan latihan terakhir kamu.</Text>
           </View>
-          <Text style={styles.title}>Masuk ke akunmu</Text>
-          <Text style={styles.subtitle}>Lanjutkan materi dan latihan terakhir kamu.</Text>
           <View style={styles.form}>
             <Field
               label="Username"
@@ -110,31 +109,25 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   wordmark: { fontFamily: FONTS.display, fontSize: 28, color: COLORS.primary },
-  art: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    padding: 15,
-    marginTop: 21,
-    marginBottom: 23,
-    borderRadius: 24,
-    backgroundColor: COLORS.lilac,
+  intro: {
+    marginTop: 31,
+    marginBottom: 25,
+    paddingTop: 17,
+    borderTopWidth: 2,
+    borderTopColor: COLORS.accent,
   },
-  introTitle: {
-    flex: 1,
+  title: {
     fontFamily: FONTS.display,
     color: COLORS.text,
-    fontSize: 31,
-    lineHeight: 35,
+    fontSize: 39,
+    lineHeight: 43,
   },
-  title: { fontFamily: FONTS.heading, color: COLORS.text, fontSize: 24, lineHeight: 32 },
   subtitle: {
     fontFamily: FONTS.body,
     color: COLORS.muted,
     fontSize: 15,
     lineHeight: 22,
-    marginTop: 8,
-    marginBottom: 24,
+    marginTop: 9,
   },
   form: { width: '100%' },
   buttonGap: { marginTop: 15, marginBottom: 8 },

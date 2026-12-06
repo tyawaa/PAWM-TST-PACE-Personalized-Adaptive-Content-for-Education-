@@ -56,7 +56,11 @@ export default function FoodVocabularyLesson({
               onPress={() => setTab(id)}
               style={[styles.tab, selected && styles.selectedTab]}
             >
-              <Ionicons name={icon} size={18} color={selected ? COLORS.card : COLORS.muted} />
+              <Ionicons
+                name={icon}
+                size={18}
+                color={selected ? COLORS.primaryDark : COLORS.muted}
+              />
               <Text style={[styles.tabLabel, selected && styles.selectedLabel]}>{label}</Text>
             </Pressable>
           );
@@ -109,8 +113,10 @@ const styles = StyleSheet.create({
     marginTop: 4,
     marginBottom: 14,
     padding: 16,
-    borderRadius: 20,
-    backgroundColor: COLORS.peach,
+    borderRadius: 12,
+    borderLeftWidth: 4,
+    borderLeftColor: COLORS.accent,
+    backgroundColor: COLORS.card,
   },
   heroCopy: { flex: 1, gap: 4 },
   eyebrow: { fontFamily: FONTS.bodyBold, fontSize: 11, color: COLORS.primary, letterSpacing: 0.7 },
@@ -119,7 +125,7 @@ const styles = StyleSheet.create({
   heroIcon: {
     width: 51,
     height: 51,
-    borderRadius: 16,
+    borderRadius: 12,
     backgroundColor: COLORS.accentSoft,
     alignItems: 'center',
     justifyContent: 'center',
@@ -129,9 +135,8 @@ const styles = StyleSheet.create({
     gap: 4,
     marginHorizontal: 20,
     marginBottom: 12,
-    padding: 4,
-    borderRadius: 14,
-    backgroundColor: COLORS.accentSoft,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.border,
   },
   tab: {
     flex: 1,
@@ -142,17 +147,18 @@ const styles = StyleSheet.create({
     minHeight: 44,
     paddingVertical: 8,
     paddingHorizontal: 6,
-    borderRadius: 10,
+    borderBottomWidth: 3,
+    borderBottomColor: 'transparent',
   },
-  selectedTab: { backgroundColor: COLORS.primary },
+  selectedTab: { borderBottomColor: COLORS.primary },
   tabLabel: { flexShrink: 1, fontFamily: FONTS.bodyBold, fontSize: 13, color: COLORS.muted },
-  selectedLabel: { color: COLORS.card },
+  selectedLabel: { color: COLORS.primaryDark },
   body: { flex: 1, backgroundColor: COLORS.background },
   materials: { paddingHorizontal: 20, paddingVertical: 16, gap: 14 },
   material: {
     padding: 20,
     gap: 16,
-    borderRadius: 22,
+    borderRadius: 14,
     borderWidth: 1,
     borderColor: COLORS.border,
     backgroundColor: COLORS.card,

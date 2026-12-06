@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import PaceMascot from '../components/PaceMascot';
 import {
   BackButton,
   Button,
@@ -64,14 +63,13 @@ export default function AssessmentScreen({ route, navigation }) {
     <Screen>
       <BackButton onPress={() => navigation.goBack()} />
       <View style={styles.top}>
-        <View style={styles.progress}>
+        <View style={styles.progressLabel}>
           <Text style={styles.eyebrow}>LATIHAN BAHASA INGGRIS</Text>
           <Text style={styles.step}>
             Soal {index + 1} dari {total}
           </Text>
-          <ProgressBar value={((index + 1) / total) * 100} />
         </View>
-        <PaceMascot size={64} />
+        <ProgressBar value={((index + 1) / total) * 100} />
       </View>
       <ScrollView key={question.id} style={styles.scroll} contentContainerStyle={styles.content}>
         <View style={styles.questionCard}>
@@ -137,20 +135,27 @@ export default function AssessmentScreen({ route, navigation }) {
 const styles = StyleSheet.create({
   scroll: { flex: 1 },
   content: { paddingHorizontal: 20, paddingBottom: 18 },
-  top: { margin: 20, marginTop: 7, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  progress: { flex: 1 },
+  top: { margin: 20, marginTop: 12, gap: 8 },
+  progressLabel: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+    flexWrap: 'wrap',
+  },
   eyebrow: {
     fontFamily: FONTS.bodyBold,
     fontSize: 11,
     letterSpacing: 0.8,
     color: COLORS.primary,
-    marginBottom: 5,
   },
-  step: { fontFamily: FONTS.heading, fontSize: 22, color: COLORS.text, marginBottom: 8 },
+  step: { fontFamily: FONTS.bodyBold, fontSize: 13, color: COLORS.muted },
   questionCard: {
-    backgroundColor: COLORS.sky,
-    padding: 19,
-    borderRadius: 23,
+    backgroundColor: COLORS.accentSoft,
+    padding: 17,
+    borderLeftWidth: 4,
+    borderLeftColor: COLORS.accent,
+    borderRadius: 10,
     marginBottom: 15,
   },
   prompt: { fontFamily: FONTS.heading, fontSize: 25, lineHeight: 31, color: COLORS.text },
@@ -163,9 +168,8 @@ const styles = StyleSheet.create({
   options: { gap: 9 },
   option: {
     borderWidth: 1,
-    borderBottomWidth: 3,
     borderColor: COLORS.border,
-    borderRadius: 17,
+    borderRadius: 12,
     backgroundColor: COLORS.card,
     minHeight: 56,
     padding: 10,
@@ -177,8 +181,8 @@ const styles = StyleSheet.create({
   optionLetter: {
     width: 33,
     height: 33,
-    borderRadius: 12,
-    backgroundColor: COLORS.lilac,
+    borderRadius: 9,
+    backgroundColor: COLORS.background,
     alignItems: 'center',
     justifyContent: 'center',
   },

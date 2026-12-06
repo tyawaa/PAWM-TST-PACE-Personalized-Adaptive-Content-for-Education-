@@ -101,8 +101,10 @@ const styles = StyleSheet.create({
     marginHorizontal: 20,
     padding: 18,
     marginBottom: 26,
-    borderRadius: 24,
-    backgroundColor: COLORS.sky,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.card,
   },
   gap: { marginTop: 16 },
   hint: {

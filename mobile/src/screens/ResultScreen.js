@@ -1,6 +1,5 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import PaceMascot from '../components/PaceMascot';
 import { Button, Screen, TextButton } from '../components/Ui';
 import { COLORS } from '../theme/colors';
 import { FONTS } from '../theme/typography';
@@ -20,18 +19,19 @@ export default function ResultScreen({ route, navigation }) {
           <View style={styles.scoreRow}>
             <View style={styles.scoreBadge}>
               <Text style={styles.score}>{result.score}</Text>
-              <Text style={styles.scale}>dari 100</Text>
+              <Text style={styles.scale}>/ 100</Text>
             </View>
-            <PaceMascot size={104} />
+            <View style={styles.scoreDetails}>
+              <Text style={styles.correct}>
+                {result.correct} dari {result.total} jawaban benar
+              </Text>
+              <Text style={styles.subtitle}>
+                {mastered
+                  ? 'Kamu siap lanjut ke pelajaran berikutnya.'
+                  : 'Lihat pembahasan sebelum mencoba lagi.'}
+              </Text>
+            </View>
           </View>
-          <Text style={styles.correct}>
-            {result.correct} dari {result.total} jawaban benar
-          </Text>
-          <Text style={styles.subtitle}>
-            {mastered
-              ? 'Kamu siap lanjut ke pelajaran berikutnya.'
-              : 'Lihat pembahasan sebelum mencoba lagi.'}
-          </Text>
         </View>
         <Text style={styles.reviewTitle}>Pembahasan jawaban</Text>
         {result.feedback.map((feedback, index) => (
@@ -95,23 +95,22 @@ const styles = StyleSheet.create({
   },
   scoreBox: {
     backgroundColor: COLORS.primarySoft,
-    borderRadius: 26,
+    borderRadius: 15,
     padding: 19,
     marginBottom: 24,
     gap: 8,
   },
-  practiceScore: { backgroundColor: COLORS.lilac },
-  scoreRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
+  practiceScore: { backgroundColor: COLORS.accentSoft },
+  scoreRow: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 7 },
   scoreBadge: {
-    width: 108,
-    height: 108,
-    borderRadius: 54,
-    borderWidth: 4,
-    borderColor: COLORS.accent,
+    width: 92,
+    minHeight: 86,
+    borderRadius: 11,
     backgroundColor: COLORS.card,
     justifyContent: 'center',
     alignItems: 'center',
   },
+  scoreDetails: { flex: 1, gap: 3 },
   score: { fontFamily: FONTS.display, color: COLORS.primaryDark, fontSize: 38, lineHeight: 43 },
   scale: { fontFamily: FONTS.body, color: COLORS.muted, fontSize: 13 },
   correct: { fontFamily: FONTS.bodyBold, color: COLORS.primaryDark, fontSize: 16 },
@@ -120,7 +119,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.border,
     backgroundColor: COLORS.card,
-    borderRadius: 17,
+    borderRadius: 12,
     padding: 17,
     marginBottom: 12,
   },
