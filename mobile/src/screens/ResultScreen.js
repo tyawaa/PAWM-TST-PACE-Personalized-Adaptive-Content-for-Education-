@@ -1,5 +1,6 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import PaceMascot from '../components/PaceMascot';
 import { Button, Screen, TextButton } from '../components/Ui';
 import { COLORS } from '../theme/colors';
 import { FONTS } from '../theme/typography';
@@ -11,29 +12,25 @@ export default function ResultScreen({ route, navigation }) {
   return (
     <Screen>
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.eyebrow}>HASIL LATIHAN</Text>
-        <View style={styles.medal}>
-          <Ionicons
-            name={mastered ? 'ribbon-outline' : 'refresh-outline'}
-            size={63}
-            color={COLORS.primary}
-          />
-        </View>
-        <Text style={styles.title}>
-          {mastered ? 'Materi sudah dikuasai' : 'Perlu latihan lagi'}
-        </Text>
-        <Text style={styles.subtitle}>
-          {mastered
-            ? 'Kamu siap melanjutkan ke pelajaran berikutnya.'
-            : 'Baca kembali materinya, lalu coba latihan baru saat kamu siap.'}
-        </Text>
-        <View style={styles.scoreBox}>
-          <Text style={styles.score}>
-            {result.score}
-            <Text style={styles.scale}> / 100</Text>
+        <View style={[styles.scoreBox, !mastered && styles.practiceScore]}>
+          <Text style={styles.eyebrow}>HASIL LATIHAN</Text>
+          <Text accessibilityRole="header" style={styles.title}>
+            {mastered ? 'Materi sudah dikuasai!' : 'Latihan selesai!'}
           </Text>
+          <View style={styles.scoreRow}>
+            <View style={styles.scoreBadge}>
+              <Text style={styles.score}>{result.score}</Text>
+              <Text style={styles.scale}>dari 100</Text>
+            </View>
+            <PaceMascot size={104} />
+          </View>
           <Text style={styles.correct}>
             {result.correct} dari {result.total} jawaban benar
+          </Text>
+          <Text style={styles.subtitle}>
+            {mastered
+              ? 'Kamu siap lanjut ke pelajaran berikutnya.'
+              : 'Lihat pembahasan sebelum mencoba lagi.'}
           </Text>
         </View>
         <Text style={styles.reviewTitle}>Pembahasan jawaban</Text>
@@ -76,57 +73,54 @@ export default function ResultScreen({ route, navigation }) {
   );
 }
 const styles = StyleSheet.create({
-  content: { padding: 24, paddingTop: 27, paddingBottom: 30 },
+  content: { padding: 20, paddingTop: 18, paddingBottom: 34 },
   eyebrow: {
     fontFamily: FONTS.bodyBold,
     color: COLORS.primary,
-    fontSize: 13,
-    letterSpacing: 1.5,
-    textAlign: 'center',
-  },
-  medal: {
-    width: 112,
-    height: 112,
-    backgroundColor: COLORS.accentSoft,
-    alignSelf: 'center',
-    borderRadius: 39,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 27,
-    marginBottom: 23,
+    fontSize: 12,
+    letterSpacing: 1,
   },
   title: {
-    fontFamily: FONTS.heading,
+    fontFamily: FONTS.display,
     color: COLORS.text,
     fontSize: 29,
     lineHeight: 36,
     letterSpacing: -0.5,
-    textAlign: 'center',
   },
   subtitle: {
     fontFamily: FONTS.body,
     color: COLORS.muted,
     fontSize: 14,
     lineHeight: 22,
-    marginTop: 12,
-    textAlign: 'center',
   },
   scoreBox: {
     backgroundColor: COLORS.primarySoft,
-    borderRadius: 12,
-    padding: 22,
-    marginVertical: 25,
+    borderRadius: 26,
+    padding: 19,
+    marginBottom: 24,
+    gap: 8,
+  },
+  practiceScore: { backgroundColor: COLORS.lilac },
+  scoreRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
+  scoreBadge: {
+    width: 108,
+    height: 108,
+    borderRadius: 54,
+    borderWidth: 4,
+    borderColor: COLORS.accent,
+    backgroundColor: COLORS.card,
+    justifyContent: 'center',
     alignItems: 'center',
   },
-  score: { fontFamily: FONTS.display, color: COLORS.primary, fontSize: 46 },
-  scale: { fontFamily: FONTS.body, color: COLORS.muted, fontSize: 18 },
-  correct: { fontFamily: FONTS.body, color: COLORS.primary, marginTop: 4, fontSize: 13 },
-  reviewTitle: { fontFamily: FONTS.heading, color: COLORS.text, fontSize: 18, marginBottom: 16 },
+  score: { fontFamily: FONTS.display, color: COLORS.primaryDark, fontSize: 38, lineHeight: 43 },
+  scale: { fontFamily: FONTS.body, color: COLORS.muted, fontSize: 13 },
+  correct: { fontFamily: FONTS.bodyBold, color: COLORS.primaryDark, fontSize: 16 },
+  reviewTitle: { fontFamily: FONTS.heading, color: COLORS.text, fontSize: 23, marginBottom: 14 },
   feedback: {
     borderWidth: 1,
     borderColor: COLORS.border,
     backgroundColor: COLORS.card,
-    borderRadius: 12,
+    borderRadius: 17,
     padding: 17,
     marginBottom: 12,
   },

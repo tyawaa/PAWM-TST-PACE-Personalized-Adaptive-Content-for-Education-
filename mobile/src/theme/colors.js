@@ -1,14 +1,17 @@
-/** @type {Readonly<{ primary: string, secondary: string, accent: string, accentSoft: string, primarySoft: string, background: string, card: string, text: string, muted: string, border: string, danger: string }>} */
-export const COLORS = {
-  primary: '#0277BD',
-  secondary: '#29B6F6',
-  accent: '#FFDD55',
-  accentSoft: '#FFEAA7',
-  primarySoft: '#E8F6FE',
-  background: '#FFFFFF',
-  card: '#FFFFFF',
-  text: '#1F2937',
-  muted: '#526475',
-  border: '#D7E2EB',
-  danger: '#B3261E',
-};
+export const COLORS = /** @type {const} */ ({
+  primary: '#176C5E',
+  primaryDark: '#104C43',
+  secondary: '#64B7BE',
+  accent: '#F9C96C',
+  accentSoft: '#FFF0C9',
+  primarySoft: '#DCF1E5',
+  sky: '#D6EFF5',
+  lilac: '#EBE2FA',
+  peach: '#FFE2D3',
+  background: '#FFF9EE',
+  card: '#FFFEFA',
+  text: '#24364B',
+  muted: '#586372',
+  border: '#E3D9C8',
+  danger: '#A82735',
+});

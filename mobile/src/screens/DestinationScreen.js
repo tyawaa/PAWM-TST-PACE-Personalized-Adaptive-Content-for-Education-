@@ -144,7 +144,7 @@ const styles = StyleSheet.create({
   storyCard: {
     marginHorizontal: 24,
     padding: 20,
-    borderRadius: 12,
+    borderRadius: 22,
     borderWidth: 1,
     borderColor: COLORS.border,
     backgroundColor: COLORS.card,

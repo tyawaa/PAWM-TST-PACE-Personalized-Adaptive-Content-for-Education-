@@ -34,7 +34,7 @@ export default function App() {
     <SafeAreaProvider>
       <AuthProvider>
         <AppNavigator />
-        <StatusBar style="light" />
+        <StatusBar style="dark" />
       </AuthProvider>
     </SafeAreaProvider>
   );

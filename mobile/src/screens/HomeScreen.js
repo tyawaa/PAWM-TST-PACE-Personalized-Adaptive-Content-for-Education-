@@ -1,5 +1,6 @@
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import PaceMascot from '../components/PaceMascot';
 import {
   Button,
   ConceptCard,
@@ -52,7 +53,7 @@ export default function HomeScreen() {
         <PageHeader
           eyebrow="PACE · BERANDA"
           title={'Hai, ' + session.user.name.split(' ')[0] + '!'}
-          description="Materi, latihan, dan progres belajarmu."
+          description={null}
           action={
             <Pressable
               accessibilityRole="button"
@@ -66,13 +67,12 @@ export default function HomeScreen() {
         />
         <View style={styles.hero}>
           <View style={styles.heroTop}>
-            <View style={styles.heroTag}>
-              <Ionicons name="bookmark-outline" size={16} color={COLORS.primary} />
+            <View style={styles.heroCopy}>
               <Text style={styles.heroTagText}>REKOMENDASI BELAJAR</Text>
+              <Text style={styles.heroTitle}>Lanjutkan belajarmu</Text>
             </View>
-            <Ionicons name="book-outline" size={43} color={COLORS.primary} />
+            <PaceMascot size={122} />
           </View>
-          <Text style={styles.heroTitle}>Lanjutkan belajarmu</Text>
           <Text style={styles.heroText}>
             {next
               ? next.reason
@@ -149,48 +149,45 @@ const styles = StyleSheet.create({
   lessons: { paddingHorizontal: 24 },
   progressRow: { marginHorizontal: 0 },
   avatar: {
-    width: 37,
-    height: 37,
-    borderRadius: 12,
-    backgroundColor: COLORS.primarySoft,
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: COLORS.peach,
     alignItems: 'center',
     justifyContent: 'center',
   },
   initial: { fontFamily: FONTS.display, color: COLORS.primary, fontSize: 17 },
   hero: {
-    backgroundColor: COLORS.accentSoft,
-    borderTopWidth: 4,
-    borderTopColor: COLORS.secondary,
-    borderRadius: 12,
-    padding: 23,
-    marginHorizontal: 24,
+    backgroundColor: COLORS.sky,
+    borderRadius: 26,
+    borderBottomWidth: 5,
+    borderBottomColor: COLORS.secondary,
+    padding: 18,
+    marginHorizontal: 20,
     marginBottom: 20,
   },
-  heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  heroTag: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  heroTagText: { fontFamily: FONTS.bodyBold, color: COLORS.text, fontSize: 12 },
+  heroTop: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  heroCopy: { flex: 1, gap: 7 },
+  heroTagText: { fontFamily: FONTS.bodyBold, color: COLORS.primaryDark, fontSize: 11 },
   heroTitle: {
-    fontFamily: FONTS.heading,
+    fontFamily: FONTS.display,
     color: COLORS.text,
-    fontSize: 24,
+    fontSize: 29,
     lineHeight: 32,
-    marginTop: 9,
   },
   heroText: {
     fontFamily: FONTS.body,
     color: COLORS.muted,
     fontSize: 13,
     lineHeight: 20,
-    marginTop: 11,
-    marginBottom: 19,
+    marginTop: 4,
+    marginBottom: 14,
   },
   travelCard: {
     marginHorizontal: 24,
     marginBottom: 20,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    backgroundColor: COLORS.card,
+    borderRadius: 21,
+    backgroundColor: COLORS.lilac,
     padding: 18,
     gap: 12,
   },
@@ -198,7 +195,7 @@ const styles = StyleSheet.create({
   progressCard: {
     marginHorizontal: 24,
     backgroundColor: COLORS.primarySoft,
-    borderRadius: 12,
+    borderRadius: 21,
     padding: 18,
     marginBottom: 25,
   },
@@ -210,7 +207,7 @@ const styles = StyleSheet.create({
     marginBottom: 13,
     marginHorizontal: 24,
   },
-  sectionTitle: { fontFamily: FONTS.bodyBold, color: COLORS.text, fontSize: 15, flexShrink: 1 },
+  sectionTitle: { fontFamily: FONTS.heading, color: COLORS.text, fontSize: 20, flexShrink: 1 },
   percent: { fontFamily: FONTS.display, color: COLORS.primary, fontSize: 17 },
   progressCaption: { fontFamily: FONTS.body, color: COLORS.muted, fontSize: 13, marginTop: 9 },
   seeAll: { fontFamily: FONTS.bodyBold, fontSize: 13, color: COLORS.primary },

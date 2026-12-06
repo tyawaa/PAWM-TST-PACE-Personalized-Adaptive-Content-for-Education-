@@ -97,7 +97,13 @@ export default function RegisterScreen() {
 }
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  form: { paddingHorizontal: 24, paddingBottom: 35 },
+  form: {
+    marginHorizontal: 20,
+    padding: 18,
+    marginBottom: 26,
+    borderRadius: 24,
+    backgroundColor: COLORS.sky,
+  },
   gap: { marginTop: 16 },
   hint: {
     fontFamily: FONTS.body,

@@ -12,12 +12,7 @@ export default function ProfileScreen() {
   return (
     <Screen>
       <ScrollView>
-        <PageHeader
-          eyebrow="AKUN PACE"
-          title="Profil"
-          description="Informasi akun dan sesi login."
-          action={null}
-        />
+        <PageHeader eyebrow="AKUN PACE" title="Profil" description={null} action={null} />
         <View style={styles.identity}>
           <View style={styles.avatar}>
             <Text style={styles.initial}>{session.user.name.charAt(0).toUpperCase()}</Text>
@@ -42,19 +37,25 @@ export default function ProfileScreen() {
   );
 }
 const styles = StyleSheet.create({
-  identity: { alignItems: 'center', padding: 22 },
+  identity: {
+    alignItems: 'center',
+    padding: 22,
+    marginHorizontal: 24,
+    borderRadius: 24,
+    backgroundColor: COLORS.sky,
+  },
   avatar: {
     height: 91,
     width: 91,
-    borderRadius: 33,
-    backgroundColor: COLORS.primarySoft,
+    borderRadius: 46,
+    backgroundColor: COLORS.accentSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
   initial: { fontFamily: FONTS.display, fontSize: 38, color: COLORS.primary },
   name: { fontFamily: FONTS.heading, color: COLORS.text, fontSize: 23, marginTop: 18 },
   username: { fontFamily: FONTS.body, color: COLORS.muted, marginTop: 6, fontSize: 14 },
-  note: { margin: 24, borderRadius: 12, padding: 23, backgroundColor: COLORS.accentSoft, gap: 12 },
+  note: { margin: 24, borderRadius: 21, padding: 23, backgroundColor: COLORS.lilac, gap: 12 },
   noteTitle: { fontFamily: FONTS.bodyBold, color: COLORS.text, fontSize: 18 },
   noteText: { fontFamily: FONTS.body, color: COLORS.muted, fontSize: 13, lineHeight: 21 },
   actions: { paddingHorizontal: 24, paddingBottom: 25 },

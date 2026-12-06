@@ -116,14 +116,14 @@ export default function BatasKuFoodCatalog() {
 }
 
 const styles = StyleSheet.create({
-  catalog: { flex: 1, backgroundColor: '#F5F8FB' },
+  catalog: { flex: 1, backgroundColor: COLORS.background },
   list: { paddingHorizontal: 20, paddingVertical: 16, gap: 12 },
   header: { gap: 4 },
   title: { fontFamily: FONTS.heading, fontSize: 22, lineHeight: 27, color: COLORS.text },
   food: {
     padding: 16,
     gap: 10,
-    borderRadius: 17,
+    borderRadius: 22,
     borderWidth: 1,
     borderColor: COLORS.border,
     backgroundColor: COLORS.card,
@@ -143,7 +143,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: 8,
     borderRadius: 9,
-    backgroundColor: '#F1F6FA',
+    backgroundColor: COLORS.primarySoft,
   },
   measureLabel: { fontFamily: FONTS.body, fontSize: 12, lineHeight: 17, color: COLORS.muted },
   measureValue: { fontFamily: FONTS.bodyBold, fontSize: 15, lineHeight: 20, color: COLORS.text },

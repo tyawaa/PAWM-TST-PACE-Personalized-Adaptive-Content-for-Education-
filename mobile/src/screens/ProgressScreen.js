@@ -32,7 +32,7 @@ export default function ProgressScreen() {
         contentContainerStyle={styles.content}
       >
         <PageHeader
-          eyebrow="PROGRES BELAJAR"
+          eyebrow="PERJALANAN BELAJAR"
           title="Progres belajar"
           description="Nilai terbaru dan penguasaan setiap konsep."
           action={null}
@@ -96,8 +96,8 @@ const styles = StyleSheet.create({
   content: { paddingBottom: 25 },
   summary: {
     marginHorizontal: 24,
-    backgroundColor: COLORS.primarySoft,
-    borderRadius: 12,
+    backgroundColor: COLORS.lilac,
+    borderRadius: 25,
     padding: 24,
     marginBottom: 24,
   },
@@ -110,7 +110,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.card,
     borderWidth: 1,
     borderColor: COLORS.border,
-    borderRadius: 12,
+    borderRadius: 18,
     padding: 19,
   },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, justifyContent: 'space-between' },

@@ -50,7 +50,7 @@ function TabNavigator() {
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarActiveTintColor: COLORS.primary,
-        tabBarActiveBackgroundColor: COLORS.accentSoft,
+        tabBarActiveBackgroundColor: COLORS.primarySoft,
         tabBarInactiveTintColor: COLORS.muted,
         tabBarButton: TabButton,
         tabBarItemStyle: { marginHorizontal: 4 },
@@ -62,7 +62,7 @@ function TabNavigator() {
           includeFontPadding: false,
         },
         tabBarStyle: {
-          backgroundColor: COLORS.card,
+          backgroundColor: COLORS.background,
           borderTopColor: COLORS.border,
           paddingTop: 8,
           paddingBottom: bottomPadding,
@@ -91,7 +91,7 @@ export default function AppNavigator() {
         screenOptions={{
           headerShown: false,
           contentStyle: { backgroundColor: COLORS.background },
-          statusBarStyle: 'light',
+          statusBarStyle: 'dark',
         }}
       >
         {session ? (
@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
   tabButton: {
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 12,
+    borderRadius: 18,
     overflow: 'hidden',
   },
 });

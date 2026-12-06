@@ -21,7 +21,9 @@ export function PageHeader({ eyebrow, title, description, action }) {
         <Text style={styles.eyebrow}>{eyebrow}</Text>
         {action}
       </View>
-      <Text style={styles.title}>{title}</Text>
+      <Text accessibilityRole="header" style={styles.title}>
+        {title}
+      </Text>
       {description ? <Text style={styles.description}>{description}</Text> : null}
     </View>
   );
@@ -148,6 +150,7 @@ export function ConceptCard({ concept, progress, onPress }) {
   const mastered = progress?.status === 'mastered';
   const locked = Boolean(progress && progress.missing_prerequisites.length > 0);
   const reading = concept.skill === 'reading';
+  const art = CONCEPT_ART.find((entry) => entry.topic === concept.topic);
   return (
     <Pressable
       accessibilityRole="button"
@@ -158,11 +161,11 @@ export function ConceptCard({ concept, progress, onPress }) {
       <View
         style={[
           styles.conceptIcon,
-          { backgroundColor: reading ? COLORS.primarySoft : COLORS.accentSoft },
+          { backgroundColor: reading ? COLORS.lilac : (art?.color ?? COLORS.accentSoft) },
         ]}
       >
         <Ionicons
-          name={reading ? 'reader-outline' : 'chatbubbles-outline'}
+          name={reading ? 'reader-outline' : (art?.icon ?? 'chatbubbles-outline')}
           size={25}
           color={COLORS.text}
         />
@@ -191,8 +194,14 @@ export function ConceptCard({ concept, progress, onPress }) {
   );
 }
 
+const CONCEPT_ART = /** @type {const} */ ([
+  { topic: 'food', icon: 'nutrition-outline', color: COLORS.peach },
+  { topic: 'travel', icon: 'compass-outline', color: COLORS.sky },
+  { topic: 'daily-routines', icon: 'sunny-outline', color: COLORS.primarySoft },
+]);
+
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: COLORS.primary },
+  screen: { flex: 1, backgroundColor: COLORS.background },
   frame: {
     flex: 1,
     width: '100%',
@@ -200,7 +209,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     backgroundColor: COLORS.background,
   },
-  header: { paddingHorizontal: 24, paddingTop: 15, paddingBottom: 22 },
+  header: { paddingHorizontal: 20, paddingTop: 18, paddingBottom: 20 },
   headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -209,7 +218,7 @@ const styles = StyleSheet.create({
     marginBottom: 9,
   },
   eyebrow: { fontFamily: FONTS.bodyBold, color: COLORS.primary, fontSize: 12, letterSpacing: 0.5 },
-  title: { fontFamily: FONTS.heading, color: COLORS.text, fontSize: 24, lineHeight: 32 },
+  title: { fontFamily: FONTS.display, color: COLORS.text, fontSize: 34, lineHeight: 39 },
   description: {
     fontFamily: FONTS.body,
     color: COLORS.muted,
@@ -218,14 +227,16 @@ const styles = StyleSheet.create({
     marginTop: 9,
   },
   button: {
-    minHeight: 52,
-    borderRadius: 12,
+    minHeight: 54,
+    borderRadius: 17,
+    borderBottomWidth: 4,
+    borderBottomColor: COLORS.primaryDark,
     paddingHorizontal: 20,
     backgroundColor: COLORS.primary,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  buttonText: { fontFamily: FONTS.bodyBold, color: COLORS.card, fontSize: 15 },
+  buttonText: { fontFamily: FONTS.bodyBold, color: COLORS.card, fontSize: 16, textAlign: 'center' },
   disabled: { opacity: 0.45 },
   pressed: { opacity: 0.8 },
   textButton: {
@@ -238,8 +249,10 @@ const styles = StyleSheet.create({
   back: {
     width: 44,
     height: 44,
-    borderRadius: 12,
+    borderRadius: 16,
     backgroundColor: COLORS.card,
+    borderWidth: 1,
+    borderColor: COLORS.border,
     justifyContent: 'center',
     alignItems: 'center',
     marginLeft: 22,
@@ -259,7 +272,7 @@ const styles = StyleSheet.create({
     minHeight: 52,
     borderWidth: 1,
     borderColor: COLORS.border,
-    borderRadius: 12,
+    borderRadius: 16,
     backgroundColor: COLORS.card,
     paddingHorizontal: 15,
     fontSize: 16,
@@ -267,10 +280,10 @@ const styles = StyleSheet.create({
   },
   inputError: { borderColor: COLORS.danger },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, gap: 9 },
-  empty: { padding: 26, margin: 24, backgroundColor: COLORS.card, borderRadius: 12, gap: 15 },
+  empty: { padding: 22, margin: 20, backgroundColor: COLORS.sky, borderRadius: 22, gap: 14 },
   emptyTitle: { fontFamily: FONTS.heading, fontSize: 19, color: COLORS.text },
   emptyMessage: { fontFamily: FONTS.body, color: COLORS.muted, fontSize: 14, lineHeight: 21 },
-  track: { height: 8, borderRadius: 6, backgroundColor: COLORS.border, overflow: 'hidden' },
+  track: { height: 12, borderRadius: 8, backgroundColor: COLORS.border, overflow: 'hidden' },
   fill: { height: '100%', borderRadius: 6, backgroundColor: COLORS.primary },
   conceptCard: {
     flexDirection: 'row',
@@ -279,14 +292,15 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.card,
     borderColor: COLORS.border,
     borderWidth: 1,
-    borderRadius: 12,
+    borderBottomWidth: 3,
+    borderRadius: 18,
     padding: 17,
     marginBottom: 12,
   },
   conceptIcon: {
     width: 52,
     height: 58,
-    borderRadius: 12,
+    borderRadius: 15,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -298,6 +312,6 @@ const styles = StyleSheet.create({
     letterSpacing: 0.3,
     marginBottom: 5,
   },
-  conceptTitle: { fontFamily: FONTS.heading, color: COLORS.text, fontSize: 16, marginBottom: 5 },
+  conceptTitle: { fontFamily: FONTS.heading, color: COLORS.text, fontSize: 18, marginBottom: 5 },
   conceptStatus: { fontFamily: FONTS.body, color: COLORS.muted, fontSize: 13, lineHeight: 18 },
 });

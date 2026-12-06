@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import PaceMascot from '../components/PaceMascot';
 import { Button, ErrorText, Field, Screen, TextButton } from '../components/Ui';
 import { useAuth } from '../context/AuthContext';
 import { useAppNavigation } from '../hooks/useAppNavigation';
@@ -50,16 +51,10 @@ export default function LoginScreen() {
               <Ionicons name="book" size={23} color={COLORS.card} />
             </View>
             <Text style={styles.wordmark}>PACE</Text>
-            <Text style={styles.tag}>Belajar bahasa Inggris</Text>
           </View>
           <View style={styles.art}>
-            <View style={styles.book}>
-              <Ionicons name="book-outline" size={36} color={COLORS.primary} />
-            </View>
-            <View style={styles.intro}>
-              <Text style={styles.introTitle}>Belajar dan berlatih</Text>
-              <Text style={styles.introText}>Materi, latihan, dan progres dalam satu tempat.</Text>
-            </View>
+            <Text style={styles.introTitle}>Belajar bahasa Inggris</Text>
+            <PaceMascot size={124} />
           </View>
           <Text style={styles.title}>Masuk ke akunmu</Text>
           <Text style={styles.subtitle}>Lanjutkan materi dan latihan terakhir kamu.</Text>
@@ -115,28 +110,23 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   wordmark: { fontFamily: FONTS.display, fontSize: 28, color: COLORS.primary },
-  tag: { fontFamily: FONTS.body, width: '100%', marginTop: 4, color: COLORS.muted, fontSize: 14 },
   art: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 16,
-    padding: 20,
-    marginTop: 32,
-    marginBottom: 32,
-    borderRadius: 12,
-    backgroundColor: COLORS.accentSoft,
+    gap: 8,
+    padding: 15,
+    marginTop: 21,
+    marginBottom: 23,
+    borderRadius: 24,
+    backgroundColor: COLORS.lilac,
   },
-  book: {
-    width: 56,
-    height: 64,
-    backgroundColor: COLORS.accent,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
+  introTitle: {
+    flex: 1,
+    fontFamily: FONTS.display,
+    color: COLORS.text,
+    fontSize: 31,
+    lineHeight: 35,
   },
-  intro: { flex: 1, gap: 4 },
-  introTitle: { fontFamily: FONTS.heading, color: COLORS.text, fontSize: 17 },
-  introText: { fontFamily: FONTS.body, color: COLORS.text, fontSize: 14, lineHeight: 21 },
   title: { fontFamily: FONTS.heading, color: COLORS.text, fontSize: 24, lineHeight: 32 },
   subtitle: {
     fontFamily: FONTS.body,
