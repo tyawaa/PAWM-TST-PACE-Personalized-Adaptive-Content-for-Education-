@@ -12,7 +12,7 @@ Aplikasi belajar bahasa Inggris dengan React Native dan Expo SDK 57. Kode dipisa
 | Layar dan navigasi | Login, daftar, beranda, katalog, materi, latihan, hasil, progres, profil; stack dan empat tab |
 | Login dan form | Username, password, dan nama divalidasi sesuai kontrak backend PACE |
 | API PACE | Register, login, katalog, materi, asesmen, submit, progres, rekomendasi |
-| API mitra | Katalog dan cerita destinasi nyata GHOSTING terhubung. Katalog BatasKu menunggu base URL mitra |
+| API mitra | Katalog dan cerita destinasi GHOSTING serta katalog makanan BatasKu terhubung |
 | Domain API publik | Belum dikonfigurasi |
 | APK | Konfigurasi EAS preview tersedia; APK belum dibangun |
 
@@ -113,6 +113,8 @@ Di Beranda, pilih **Lihat Destinasi**. PACE memuat katalog dari `GET /api/ghosti
 Halaman destinasi menampilkan pilihan kuis tematik berdasarkan `categories` dari GHOSTING. **Kuis Kosakata Wisata Umum** tersedia di semua destinasi. PACE menilai jawaban dan menyimpan progres per konsep. Aplikasi memanggil endpoint publik GHOSTING tanpa kredensial. JWT akun PACE hanya dikirim ke API PACE.
 
 Untuk memakai kuis di aplikasi GHOSTING, backend mereka dapat memanggil API mitra PACE dengan `X-API-Key` yang diberikan PACE dan `learner_ref` berupa ID samaran. PACE mengembalikan soal, skor, dan pembahasan. [Pilihan kuis dan pemetaan tag](../docs/API.md#akses-kelompok-lain)
+
+Di **Belajar → Food Vocabulary**, buka tab **Katalog BatasKu** untuk mengambil semua halaman dari `GET https://apaaja.stei.fun/api/foods` tanpa kredensial. Saat katalog gagal dimuat, pengguna dapat mencoba lagi. Materi dan latihan PACE tetap tersedia.
 
 ## Pemeriksaan
 

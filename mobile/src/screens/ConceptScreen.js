@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import FoodVocabularyLesson from '../components/FoodVocabularyLesson';
 import {
   BackButton,
   Button,
@@ -68,6 +69,40 @@ export default function ConceptScreen({ route, navigation }) {
       setBusy(false);
     }
   }
+
+  const retryMaterials = () => setRevision((value) => value + 1);
+  const practice = (
+    <>
+      {missing.length > 0 ? (
+        <Text style={styles.locked}>
+          Selesaikan pelajaran sebelumnya untuk membuka latihan ini.
+        </Text>
+      ) : null}
+      <ErrorText message={error} />
+      <Button
+        title="Mulai latihan"
+        onPress={() => {
+          void start();
+        }}
+        busy={busy}
+        disabled={missing.length > 0}
+      />
+    </>
+  );
+
+  if (concept.id === 'food-vocabulary')
+    return (
+      <FoodVocabularyLesson
+        grade={concept.grade}
+        materials={materials}
+        loading={loading}
+        error={error}
+        onRetry={retryMaterials}
+        onBack={() => navigation.goBack()}
+        practice={materials && !loading ? practice : null}
+      />
+    );
+
   if (loading)
     return (
       <Screen>
@@ -82,7 +117,7 @@ export default function ConceptScreen({ route, navigation }) {
         <EmptyState
           title="Materi belum bisa dibuka"
           message={error || 'Materi belum tersedia.'}
-          onRetry={() => setRevision((value) => value + 1)}
+          onRetry={retryMaterials}
         />
       </Screen>
     );
@@ -102,7 +137,7 @@ export default function ConceptScreen({ route, navigation }) {
           <EmptyState
             title="Materi masih kosong"
             message="Belum ada bacaan untuk pelajaran ini."
-            onRetry={() => setRevision((value) => value + 1)}
+            onRetry={retryMaterials}
           />
         ) : (
           materials.map((material) => (
@@ -120,22 +155,7 @@ export default function ConceptScreen({ route, navigation }) {
           <Ionicons name="bulb-outline" size={22} color={COLORS.primary} />
           <Text style={styles.tipText}>Kerjakan latihan untuk mengukur pemahaman materi.</Text>
         </View>
-        <View style={styles.actions}>
-          {missing.length > 0 ? (
-            <Text style={styles.locked}>
-              Selesaikan pelajaran sebelumnya untuk membuka latihan ini.
-            </Text>
-          ) : null}
-          <ErrorText message={error} />
-          <Button
-            title="Mulai latihan"
-            onPress={() => {
-              void start();
-            }}
-            busy={busy}
-            disabled={missing.length > 0}
-          />
-        </View>
+        <View style={styles.actions}>{practice}</View>
       </ScrollView>
     </Screen>
   );

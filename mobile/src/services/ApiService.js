@@ -8,10 +8,12 @@
 /** @typedef {import('../types').Assessment} Assessment */
 /** @typedef {import('../types').AssessmentResult} AssessmentResult */
 /** @typedef {import('../types').Answer} Answer */
+/** @typedef {import('../types').BatasKuFood} BatasKuFood */
 /** @typedef {import('../types').GhostingDestination} GhostingDestination */
 /** @typedef {import('../types').GhostingDestinationSummary} GhostingDestinationSummary */
 
 const GHOSTING_DESTINATIONS_URL = 'https://stw.stei.site/api/ghosting/destinations';
+const BATASKU_FOODS_URL = 'https://apaaja.stei.fun/api/foods';
 
 export class ApiError extends Error {
   /** @param {string} message @param {number} status @param {string} url @param {string} responseBody */
@@ -128,6 +130,53 @@ async function requestWithRetry(url, options, token) {
 export function errorMessage(error) {
   if (error instanceof Error) return error.message;
   return 'Terjadi kesalahan yang tidak dikenal.';
+}
+
+/** @param {unknown} value @returns {value is BatasKuFood} */
+function isBatasKuFood(value) {
+  return (
+    isRecord(value) &&
+    typeof value.id === 'string' &&
+    value.id.trim().length > 0 &&
+    typeof value.name === 'string' &&
+    value.name.trim().length > 0 &&
+    typeof value.portion_label === 'string' &&
+    value.portion_label.trim().length > 0 &&
+    typeof value.is_verified === 'boolean' &&
+    [value.sugar, value.salt, value.fat, value.caffeine, value.alcohol].every(
+      (amount) => typeof amount === 'number' && Number.isFinite(amount) && amount >= 0,
+    )
+  );
+}
+
+/** @returns {Promise<BatasKuFood[]>} */
+export async function getBatasKuFoods() {
+  /** @type {Map<string, BatasKuFood>} */
+  const foods = new Map();
+  let totalPages = 1;
+  for (let page = 1; page <= totalPages; page += 1) {
+    const url = BATASKU_FOODS_URL + '?perPage=100&sort=name,id&page=' + page;
+    const payload = await requestWithRetry(url, { method: 'GET' }, null);
+    if (
+      !isRecord(payload) ||
+      payload.page !== page ||
+      typeof payload.totalPages !== 'number' ||
+      !Number.isSafeInteger(payload.totalPages) ||
+      payload.totalPages < 0 ||
+      !Array.isArray(payload.items) ||
+      !payload.items.every(isBatasKuFood)
+    ) {
+      throw new ApiError(
+        'Katalog makanan BatasKu tidak lengkap.',
+        200,
+        url,
+        JSON.stringify(payload),
+      );
+    }
+    totalPages = payload.totalPages;
+    for (const food of payload.items) foods.set(food.id, food);
+  }
+  return [...foods.values()];
 }
 
 /** @param {unknown} value @returns {value is GhostingDestinationSummary & Record<string, unknown>} */

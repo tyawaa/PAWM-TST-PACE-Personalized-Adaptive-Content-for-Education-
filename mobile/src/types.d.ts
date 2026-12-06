@@ -85,6 +85,17 @@ export type LearningLoad = {
   refresh: () => void;
 };
 export type MaterialsResponse = { items: Material[]; notice: string };
+export type BatasKuFood = {
+  id: string;
+  name: string;
+  portion_label: string;
+  sugar: number;
+  salt: number;
+  fat: number;
+  caffeine: number;
+  alcohol: number;
+  is_verified: boolean;
+};
 export type GhostingDestinationSummary = {
   id: string;
   name: string;
