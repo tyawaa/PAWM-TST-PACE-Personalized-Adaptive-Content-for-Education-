@@ -9,8 +9,9 @@
 /** @typedef {import('../types').AssessmentResult} AssessmentResult */
 /** @typedef {import('../types').Answer} Answer */
 /** @typedef {import('../types').GhostingDestination} GhostingDestination */
+/** @typedef {import('../types').GhostingDestinationSummary} GhostingDestinationSummary */
 
-const MUSEUM_SANDI_URL = 'https://stw.stei.site/api/ghosting/destinations/gstdest00000042';
+const GHOSTING_DESTINATIONS_URL = 'https://stw.stei.site/api/ghosting/destinations';
 
 export class ApiError extends Error {
   /** @param {string} message @param {number} status @param {string} url @param {string} responseBody */
@@ -129,26 +130,78 @@ export function errorMessage(error) {
   return 'Terjadi kesalahan yang tidak dikenal.';
 }
 
-/** @returns {Promise<GhostingDestination>} */
-export async function getMuseumSandi() {
-  const payload = await requestWithRetry(MUSEUM_SANDI_URL, { method: 'GET' }, null);
+/** @param {unknown} value @returns {value is GhostingDestinationSummary & Record<string, unknown>} */
+function isGhostingDestinationSummary(value) {
+  return (
+    isRecord(value) &&
+    typeof value.id === 'string' &&
+    value.id.trim().length > 0 &&
+    typeof value.name === 'string' &&
+    value.name.trim().length > 0 &&
+    typeof value.region === 'string' &&
+    value.region.trim().length > 0
+  );
+}
+
+/** @returns {Promise<GhostingDestinationSummary[]>} */
+export async function getGhostingDestinations() {
+  /** @type {GhostingDestinationSummary[]} */
+  const destinations = [];
+  let totalPages = 1;
+  for (let page = 1; page <= totalPages; page += 1) {
+    const url = GHOSTING_DESTINATIONS_URL + '?dataset=real&perPage=100&page=' + page;
+    const payload = await requestWithRetry(url, { method: 'GET' }, null);
+    if (
+      !isRecord(payload) ||
+      payload.page !== page ||
+      typeof payload.totalPages !== 'number' ||
+      !Number.isSafeInteger(payload.totalPages) ||
+      payload.totalPages < 0 ||
+      !Array.isArray(payload.items) ||
+      !payload.items.every(isGhostingDestinationSummary)
+    ) {
+      throw new ApiError(
+        'Katalog destinasi GHOSTING tidak lengkap.',
+        200,
+        url,
+        JSON.stringify(payload),
+      );
+    }
+    totalPages = payload.totalPages;
+    destinations.push(...payload.items.map(({ id, name, region }) => ({ id, name, region })));
+  }
+  return destinations;
+}
+
+/** @param {string} destinationId @returns {Promise<GhostingDestination>} */
+export async function getGhostingDestination(destinationId) {
+  const url = GHOSTING_DESTINATIONS_URL + '/' + encodeURIComponent(destinationId);
+  const payload = await requestWithRetry(url, { method: 'GET' }, null);
   if (
-    !isRecord(payload) ||
-    typeof payload.name !== 'string' ||
-    typeof payload.region !== 'string' ||
+    !isGhostingDestinationSummary(payload) ||
+    payload.id !== destinationId ||
+    !Array.isArray(payload.categories) ||
+    !payload.categories.every((category) => typeof category === 'string') ||
+    typeof payload.description !== 'string' ||
     typeof payload.story !== 'string' ||
-    !payload.name.trim() ||
-    !payload.region.trim() ||
-    !payload.story.trim()
+    typeof payload.source !== 'string'
   ) {
     throw new ApiError(
-      'Data Museum Sandi dari GHOSTING tidak lengkap.',
+      'Detail destinasi GHOSTING tidak lengkap.',
       200,
-      MUSEUM_SANDI_URL,
+      url,
       JSON.stringify(payload),
     );
   }
-  return { name: payload.name, region: payload.region, story: payload.story };
+  return {
+    id: payload.id,
+    name: payload.name,
+    region: payload.region,
+    categories: payload.categories,
+    description: payload.description,
+    story: payload.story,
+    source: payload.source.trim(),
+  };
 }
 
 /** @param {Credentials} values @returns {Promise<Session>} */

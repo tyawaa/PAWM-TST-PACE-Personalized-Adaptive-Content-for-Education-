@@ -327,9 +327,50 @@ class PaceAPITest(unittest.TestCase):
         selected = next(item for item in progress if item["concept_id"] == "daily-vocabulary")
         self.assertEqual(selected["status"], "mastered")
 
+    def test_partner_travel_quizzes_can_be_completed(self):
+        headers = {"X-API-Key": "a" * 40}
+        expected_counts = {
+            "travel-vocabulary": 15,
+            "museum-history-vocabulary": 10,
+            "crafts-traditions-vocabulary": 10,
+            "beach-river-vocabulary": 10,
+        }
+        catalog = self.client.get("/api/partner/concepts", headers=headers).json()["items"]
+        self.assertTrue(expected_counts.keys() <= {concept["id"] for concept in catalog})
+        base = "/api/partner/learners/travel-quiz-test"
+        for concept_id, expected_count in expected_counts.items():
+            with self.subTest(concept_id=concept_id):
+                materials = self.client.get(f"/api/concepts/{concept_id}/materials")
+                self.assertEqual(materials.status_code, 200, materials.text)
+                self.assertTrue(materials.json()["items"])
+                response = self.client.post(
+                    base + "/assessments", json={"concept_id": concept_id}, headers=headers
+                )
+                self.assertEqual(response.status_code, 201, response.text)
+                assessment = response.json()
+                questions = assessment["questions"]
+                self.assertEqual(len(questions), expected_count)
+                self.assertTrue(all("correct_index" not in question for question in questions))
+                answers = [
+                    {"question_id": question["id"], "selected_index": 0} for question in questions
+                ]
+                response = self.client.post(
+                    base + f"/assessments/{assessment['id']}/submit",
+                    json={"answers": answers},
+                    headers=headers,
+                )
+                self.assertEqual(response.status_code, 200, response.text)
+                result = response.json()
+                self.assertEqual(result["total"], expected_count)
+                self.assertEqual(len(result["feedback"]), expected_count)
+                progress = self.client.get(base + "/progress", headers=headers).json()["items"]
+                entry = next(item for item in progress if item["concept_id"] == concept_id)
+                self.assertEqual(entry["assessment_id"], assessment["id"])
+                self.assertEqual(entry["score"], result["score"])
+
     def test_demo_seed_idempotent_and_empty_unknown_catalog(self):
         seed_demo(self.settings.database_url)
-        self.assertEqual(len(self.client.get("/api/concepts").json()["items"]), 5)
+        self.assertEqual(len(self.client.get("/api/concepts").json()["items"]), 8)
         self.assertEqual(
             self.client.get("/api/concepts", params={"topic": "unknown"}).json()["items"], []
         )

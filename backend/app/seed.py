@@ -9,6 +9,9 @@ QuestionSeed = tuple[str, list[str], int, str]
 
 FOOD_CONCEPT_ID: str = "food-vocabulary"
 FOOD_CONTENT_VERSION: int = 2
+MUSEUM_HISTORY_CONCEPT_ID: str = "museum-history-vocabulary"
+CRAFTS_TRADITIONS_CONCEPT_ID: str = "crafts-traditions-vocabulary"
+BEACH_RIVER_CONCEPT_ID: str = "beach-river-vocabulary"
 
 CONCEPTS: list[ConceptSeed] = [
     ("greetings", "Greetings and introductions", "introductions", "vocabulary", 4, None, 1),
@@ -24,6 +27,9 @@ CONCEPTS: list[ConceptSeed] = [
     ),
     ("travel-vocabulary", "Travel vocabulary", "travel", "vocabulary", 4, None, 4),
     (FOOD_CONCEPT_ID, "Food vocabulary", "food", "vocabulary", 4, None, 5),
+    (MUSEUM_HISTORY_CONCEPT_ID, "Museums and history", "travel", "vocabulary", 4, None, 6),
+    (CRAFTS_TRADITIONS_CONCEPT_ID, "Crafts and traditions", "travel", "vocabulary", 4, None, 7),
+    (BEACH_RIVER_CONCEPT_ID, "Beaches and rivers", "travel", "vocabulary", 4, None, 8),
 ]
 
 MATERIALS: list[MaterialSeed] = [
@@ -83,6 +89,46 @@ MATERIALS: list[MaterialSeed] = [
         "Lihat ringkasan di Beranda. Daily limit berarti batas harian, consumed berarti "
         "jumlah yang sudah dikonsumsi, dan remaining berarti sisa dari batas harian. "
         "'How much is left today?' artinya 'Berapa yang tersisa hari ini?'",
+    ),
+    (
+        "museum-history-vocabulary-material",
+        MUSEUM_HISTORY_CONCEPT_ID,
+        "Kosakata bahasa Inggris untuk museum dan sejarah",
+        "Saat melihat pameran: exhibit berarti pajangan, collection berarti koleksi, dan "
+        "artifact berarti benda buatan manusia dari masa lampau. Portrait adalah gambar atau "
+        "foto seseorang. Label adalah keterangan singkat di dekat pajangan.\n\n"
+        "Saat mengamati jejak sejarah: monument berarti monumen, inscription berarti tulisan "
+        "yang dipahat pada permukaan, dan century berarti rentang seratus tahun atau abad. "
+        "Preserve berarti menjaga sesuatu agar tetap ada dan terawat.\n\n"
+        "Museum Sandi mengenalkan persandian. Secret message berarti pesan rahasia. "
+        "Contoh: 'Read the label next to the artifact.' (Baca keterangan di samping benda "
+        "bersejarah.) 'The museum preserves old photographs.' (Museum merawat foto-foto lama.)",
+    ),
+    (
+        "crafts-traditions-vocabulary-material",
+        CRAFTS_TRADITIONS_CONCEPT_ID,
+        "Kosakata bahasa Inggris untuk kerajinan dan tradisi",
+        "Saat melihat batik dan kerajinan: artisan adalah perajin, fabric berarti kain, "
+        "pattern berarti pola atau motif, dan dye berarti pewarna. Weave berarti menenun "
+        "benang menjadi kain. Handmade berarti dibuat dengan tangan.\n\n"
+        "Workshop bisa berarti tempat perajin bekerja. Headpiece berarti penutup atau hiasan "
+        "kepala, seperti blangkon. Tradition adalah kebiasaan yang diteruskan antargenerasi. "
+        "Festival adalah perayaan atau acara bersama.\n\n"
+        "Contoh: 'The artisan makes a pattern on the fabric.' (Perajin membuat motif pada "
+        "kain.) 'We saw a handmade headpiece.' (Kami melihat penutup kepala buatan tangan.)",
+    ),
+    (
+        "beach-river-vocabulary-material",
+        BEACH_RIVER_CONCEPT_ID,
+        "Kosakata bahasa Inggris untuk pantai dan sungai",
+        "Di pantai: shore berarti tepi perairan atau tepian laut, wave berarti ombak, dan "
+        "sand berarti pasir. Sunrise berarti matahari terbit. Low tide berarti air laut "
+        "sedang surut.\n\n"
+        "Di sungai: riverbank berarti tepi sungai, current berarti arus, dan bridge berarti "
+        "jembatan. Life jacket adalah pelampung yang dikenakan seperti rompi. Litter berarti "
+        "sampah yang dibuang sembarangan.\n\n"
+        "Contoh: 'We watched the sunrise at the beach.' (Kami melihat matahari terbit di "
+        "pantai.) 'The river has a strong current.' (Arus sungai itu kuat.)",
     ),
 ]
 
@@ -278,6 +324,207 @@ QUESTION_SETS: dict[str, list[QuestionSeed]] = {
             ],
             3,
             "Where is the exit? berarti Di mana pintu keluarnya?",
+        ),
+    ],
+    MUSEUM_HISTORY_CONCEPT_ID: [
+        (
+            "Di museum, kamu melihat sebuah benda dipajang untuk pengunjung. Apa namanya?",
+            ["A ticket", "An exhibit", "An entrance", "A station"],
+            1,
+            "An exhibit berarti sebuah pajangan yang bisa dilihat pengunjung.",
+        ),
+        (
+            "'The museum has a collection of old photographs.' Apa arti collection?",
+            ["Jadwal", "Tiket", "Ruangan", "Koleksi"],
+            3,
+            "A collection adalah kumpulan benda. Pada contoh ini, bendanya adalah foto lama.",
+        ),
+        (
+            "'The clay pot is an artifact.' Apa yang dimaksud dengan artifact?",
+            [
+                "Benda buatan manusia dari masa lampau",
+                "Pintu masuk museum",
+                "Foto wajah baru",
+                "Peta kota",
+            ],
+            0,
+            "An artifact adalah benda buatan manusia dari masa lampau, seperti tembikar lama.",
+        ),
+        (
+            "Kamu melihat lukisan yang menggambarkan wajah seseorang. Apa istilahnya?",
+            ["A monument", "A map", "A portrait", "A ticket"],
+            2,
+            "A portrait adalah gambar, lukisan, atau foto yang menggambarkan seseorang.",
+        ),
+        (
+            "'Read the label next to the sword.' Apa yang diminta untuk kamu baca?",
+            ["Keterangan di samping pedang", "Tiket masuk", "Peta perjalanan", "Jadwal kereta"],
+            0,
+            "A label adalah keterangan singkat. Next to the sword berarti di samping pedang.",
+        ),
+        (
+            "Tugu seperti Monas bisa disebut apa dalam bahasa Inggris?",
+            ["A portrait", "A workshop", "A collection", "A monument"],
+            3,
+            "A monument adalah bangunan atau tugu yang dibuat untuk mengenang sesuatu.",
+        ),
+        (
+            "Kamu melihat tulisan yang dipahat pada batu. Apa istilahnya?",
+            ["A doorway", "An inscription", "An exhibit ticket", "A photograph"],
+            1,
+            "An inscription adalah tulisan pada suatu permukaan, misalnya pahatan pada batu.",
+        ),
+        (
+            "A century adalah rentang waktu berapa tahun?",
+            ["Sepuluh tahun", "Lima puluh tahun", "Seratus tahun", "Seribu tahun"],
+            2,
+            "A century berarti satu abad atau seratus tahun.",
+        ),
+        (
+            "'The museum preserves old photographs.' Apa yang dilakukan museum?",
+            [
+                "Menjual foto",
+                "Menggambar foto",
+                "Menghitung foto",
+                "Menjaga foto lama tetap terawat",
+            ],
+            3,
+            "Preserve berarti menjaga sesuatu agar tetap ada dan terawat.",
+        ),
+        (
+            "Di Museum Sandi kamu membaca istilah 'secret message'. Apa artinya?",
+            ["Pesan rahasia", "Papan petunjuk", "Foto lama", "Undangan pameran"],
+            0,
+            "Secret berarti rahasia dan message berarti pesan. Secret message berarti pesan rahasia.",
+        ),
+    ],
+    CRAFTS_TRADITIONS_CONCEPT_ID: [
+        (
+            "Orang yang membuat kerajinan dengan keterampilan tangan disebut apa?",
+            ["A visitor", "A driver", "An artisan", "A guide"],
+            2,
+            "An artisan adalah perajin. Perajin bisa membuat batik, keramik, atau kerajinan lain.",
+        ),
+        (
+            "'The artisan draws on the fabric.' Perajin menggambar di atas apa?",
+            ["Kaca", "Kain", "Batu", "Kayu"],
+            1,
+            "Fabric berarti kain, misalnya kain yang dipakai untuk membuat batik.",
+        ),
+        (
+            "Apa sebutan untuk motif yang berulang pada kain batik?",
+            ["A pattern", "A workshop", "A festival", "A headpiece"],
+            0,
+            "A pattern adalah pola atau motif. Motif bisa berupa bentuk yang berulang.",
+        ),
+        (
+            "'She uses blue dye for the cloth.' Apa yang ia gunakan?",
+            ["Benang biru", "Kertas biru", "Gunting biru", "Pewarna biru"],
+            3,
+            "Dye berarti pewarna. Blue dye berarti pewarna biru.",
+        ),
+        (
+            "'They weave thread into cloth.' Apa yang mereka lakukan?",
+            ["Mencuci kain", "Melipat kain", "Menenun benang menjadi kain", "Menggambar di kain"],
+            2,
+            "Weave berarti menenun. Benang disilangkan untuk membentuk kain.",
+        ),
+        (
+            "Sebuah tas diberi label 'handmade'. Bagaimana tas itu dibuat?",
+            ["Dengan tangan", "Di dalam museum", "Untuk dipinjam", "Dari logam"],
+            0,
+            "Handmade berarti dibuat dengan tangan.",
+        ),
+        (
+            "'We visited the artisan's workshop.' Tempat apa yang dikunjungi?",
+            ["Ruang kelas", "Tempat perajin bekerja", "Stasiun", "Loket masuk"],
+            1,
+            "Dalam kalimat ini, workshop berarti ruang atau tempat perajin bekerja.",
+        ),
+        (
+            "Saat melihat blangkon, kamu membaca 'traditional headpiece'. Benda ini dikenakan di mana?",
+            ["Tangan", "Pinggang", "Kaki", "Kepala"],
+            3,
+            "Headpiece berarti penutup atau hiasan kepala. Blangkon adalah salah satu contohnya.",
+        ),
+        (
+            "'This dance is part of a local tradition.' Apa arti tradition?",
+            ["Kebiasaan yang diwariskan", "Rencana perjalanan", "Alat musik", "Bahan pakaian"],
+            0,
+            "A tradition adalah kebiasaan yang diteruskan, misalnya tarian atau upacara setempat.",
+        ),
+        (
+            "Di suatu perayaan ada pertunjukan musik dan stan kerajinan. Apa istilah untuk acaranya?",
+            ["A fabric", "A pattern", "A festival", "A monument"],
+            2,
+            "A festival adalah acara perayaan, misalnya perayaan seni dan budaya.",
+        ),
+    ],
+    BEACH_RIVER_CONCEPT_ID: [
+        (
+            "'We walked along the shore.' Di mana mereka berjalan?",
+            ["Di dalam museum", "Di stasiun", "Di tengah laut", "Di tepian laut"],
+            3,
+            "Shore berarti tepian perairan. Di pantai, kata ini berarti tepian laut.",
+        ),
+        (
+            "'A small wave reached my feet.' Apa yang menyentuh kaki?",
+            ["Ombak kecil", "Jembatan kecil", "Pasir kering", "Rompi pelampung"],
+            0,
+            "A wave berarti ombak atau gelombang air.",
+        ),
+        (
+            "'The children built a castle out of sand.' Apa bahannya?",
+            ["Batu", "Kayu", "Pasir", "Kain"],
+            2,
+            "Sand berarti pasir. A sandcastle adalah istana yang dibuat dari pasir.",
+        ),
+        (
+            "Pagi-pagi di Sanur, matahari mulai muncul. Apa istilahnya?",
+            ["Sunset", "Sunrise", "Low tide", "Riverbank"],
+            1,
+            "Sunrise berarti matahari terbit. Sunset berarti matahari terbenam.",
+        ),
+        (
+            "Apa arti 'low tide' di pantai?",
+            [
+                "Air laut sedang surut",
+                "Ombak sedang tinggi",
+                "Arus sungai sedang kuat",
+                "Hujan turun",
+            ],
+            0,
+            "Low tide berarti keadaan saat permukaan air laut rendah atau surut.",
+        ),
+        (
+            "'We sat on the riverbank.' Di mana mereka duduk?",
+            ["Di jembatan", "Di dalam perahu", "Di tengah sungai", "Di tepi sungai"],
+            3,
+            "Riverbank adalah tepian sungai, tempat daratan berbatasan dengan air sungai.",
+        ),
+        (
+            "'The river has a strong current.' Apa yang kuat?",
+            ["Angin", "Arus air", "Jembatan", "Sinar matahari"],
+            1,
+            "Current dalam konteks sungai berarti arus atau aliran air.",
+        ),
+        (
+            "'We crossed the bridge over the river.' Mereka menyeberang lewat apa?",
+            ["Perahu", "Tepian sungai", "Jembatan", "Pantai"],
+            2,
+            "A bridge adalah jembatan. Dalam kalimat ini, jembatan melintas di atas sungai.",
+        ),
+        (
+            "'Put on your life jacket before boarding the boat.' Apa yang perlu dipakai?",
+            ["Rompi pelampung", "Topi", "Jas hujan", "Sarung tangan"],
+            0,
+            "A life jacket adalah pelampung yang dipakai seperti rompi saat berada di air.",
+        ),
+        (
+            "Kamu melihat papan bertuliskan 'Do not leave litter'. Apa yang dilarang ditinggalkan?",
+            ["Jejak kaki", "Perahu", "Peta", "Sampah"],
+            3,
+            "Litter berarti sampah yang dibuang sembarangan. Papan itu mengingatkan untuk membawa sampahmu.",
         ),
     ],
     FOOD_CONCEPT_ID: [

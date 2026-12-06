@@ -13,14 +13,25 @@ assert.equal(account.user.username, credentials.username);
 const session = await Api.login(credentials);
 const token = session.access_token;
 const concepts = await Api.getConcepts(token);
-assert.ok(concepts.some((concept) => concept.id === 'travel-vocabulary'));
 assert.equal(
   (await Api.getProgress(token)).every((item) => item.status === 'not_assessed'),
   true,
 );
 assert.ok((await Api.getRecommendations(token)).items.length > 0);
 assert.ok((await Api.getMaterials('daily-vocabulary', token)).items.length > 0);
-assert.equal((await Api.createAssessment('travel-vocabulary', token)).questions.length, 15);
+const quizCounts = {
+  'travel-vocabulary': 15,
+  'museum-history-vocabulary': 10,
+  'crafts-traditions-vocabulary': 10,
+  'beach-river-vocabulary': 10,
+};
+for (const [conceptId, count] of Object.entries(quizCounts)) {
+  assert.ok(
+    concepts.some((concept) => concept.id === conceptId),
+    conceptId,
+  );
+  assert.equal((await Api.createAssessment(conceptId, token)).questions.length, count, conceptId);
+}
 await assert.rejects(
   () => Api.createAssessment('daily-reading', token),
   (error) => error instanceof Api.ApiError && error.status === 409,

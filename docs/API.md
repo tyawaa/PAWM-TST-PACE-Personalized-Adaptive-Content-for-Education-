@@ -70,7 +70,7 @@ Contoh bentuk respons 201 (daftar soal disingkat):
 }
 ```
 
-Sesi `daily-vocabulary` pada contoh memuat lima soal. Sesi `travel-vocabulary` dan `food-vocabulary` masing-masing memuat 15 soal. Simpan ID sesi dan daftar soal dari server; jangan membuat ID sesi sendiri di aplikasi. Sesi hanya dapat dibaca oleh pemiliknya melalui `GET /api/assessments/{id}`. Indeks pilihan dimulai dari nol. Kunci jawaban disimpan pada snapshot server dan tidak dikirim sebelum submit.
+Sesi `daily-vocabulary` pada contoh memuat lima soal. Panjang sesi mengikuti jumlah `questions` yang dikirim server. Gunakan ID dari respons untuk membaca sesi melalui `GET /api/assessments/{id}`. Akses sesi terbatas pada pemiliknya. Indeks pilihan dimulai dari nol. Kunci jawaban disimpan pada snapshot server sampai submit.
 
 ## Mengirim jawaban
 
@@ -110,7 +110,17 @@ Snapshot versi soal dan aturan penilaian dipakai untuk sesi tersebut walaupun ba
 
 ## Akses kelompok lain
 
-GHOSTING memakai `travel-vocabulary` untuk kuis wisata. BatasKu memakai `food-vocabulary` untuk kuis makanan. Setiap sesi berisi 15 soal.
+PACE menyediakan empat kuis wisata untuk GHOSTING dan satu kuis makanan untuk BatasKu.
+
+| `concept_id` | Kuis | Soal per sesi | Pemilihan di GHOSTING |
+| --- | --- | ---: | --- |
+| `museum-history-vocabulary` | Museum dan Sejarah | 10 | Tag `sejarah`, misalnya Museum Sandi atau Lawang Sewu |
+| `beach-river-vocabulary` | Pantai dan Sungai | 10 | Tag `alam`, misalnya Pantai Sanur atau Sungai Bangek |
+| `crafts-traditions-vocabulary` | Kerajinan dan Tradisi | 10 | Tag `budaya`, misalnya Kampung Batik Laweyan atau Kampung Blangkon Serengan |
+| `travel-vocabulary` | Kosakata Wisata Umum | 15 | Pilihan umum untuk setiap destinasi |
+| `food-vocabulary` | Kosakata Makanan BatasKu | 15 | Alur pencatatan makanan BatasKu |
+
+Untuk memilih satu kuis tematik dari `categories`, cek tag `sejarah`, `alam`, lalu `budaya` sesuai urutan itu. Kuis umum dapat ditampilkan sebagai pilihan tambahan. Setiap `concept_id` punya materi, pembahasan, dan progres sendiri.
 
 Tambahkan path berikut ke base URL publik `https://placeholder.stei.site/api`.
 
@@ -128,16 +138,16 @@ POST /api/partner/learners/student-001/assessments
 X-API-Key: <key-khusus-kelompok>
 Content-Type: application/json
 
-{"concept_id":"travel-vocabulary"}
+{"concept_id":"museum-history-vocabulary"}
 ```
 
-Untuk kuis makanan, gunakan `{"concept_id":"food-vocabulary"}`. Respons `201` berisi `id` sesi dan `questions`. Tiap soal punya `id`, `prompt`, dan `options`.
+Gunakan `concept_id` dari tabel untuk memilih kuis lain. Respons `201` berisi `id` sesi dan `questions`. Tiap soal punya `id`, `prompt`, dan `options`.
 
 ### Kirim jawaban
 
 Pakai `learner_ref` yang sama dan isi `{assessment_id}` dengan `id` dari respons sebelumnya. Kirim satu jawaban untuk tiap soal. `question_id` berasal dari `questions[].id` dan `selected_index` dihitung dari nol.
 
-Cuplikan request berikut menunjukkan bentuk satu jawaban. Request lengkap untuk kuis wisata atau makanan berisi 15 jawaban.
+Cuplikan berikut menunjukkan bentuk satu jawaban. Kirim satu jawaban untuk setiap item di `questions` dari sesi itu.
 
 ```http
 POST /api/partner/learners/student-001/assessments/{assessment_id}/submit

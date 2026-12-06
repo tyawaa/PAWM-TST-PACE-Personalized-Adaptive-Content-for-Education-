@@ -12,7 +12,7 @@ Aplikasi belajar bahasa Inggris dengan React Native dan Expo SDK 57. Kode dipisa
 | Layar dan navigasi | Login, daftar, beranda, katalog, materi, latihan, hasil, progres, profil; stack dan empat tab |
 | Login dan form | Username, password, dan nama divalidasi sesuai kontrak backend PACE |
 | API PACE | Register, login, katalog, materi, asesmen, submit, progres, rekomendasi |
-| API mitra | Detail Museum Sandi dari GHOSTING terhubung; katalog BatasKu menunggu base URL mitra |
+| API mitra | Katalog dan cerita destinasi nyata GHOSTING terhubung. Katalog BatasKu menunggu base URL mitra |
 | Domain API publik | Belum dikonfigurasi |
 | APK | Konfigurasi EAS preview tersedia; APK belum dibangun |
 
@@ -98,7 +98,7 @@ Katalog, materi, dan soal dimuat dari API. Kunci jawaban disimpan di server. Mat
 
 ## ApiService.js
 
-Semua URL dan request HTTP berada di `src/services/ApiService.js`. Fungsi `getMuseumSandi` membaca detail destinasi dari GHOSTING. Fungsi `createAssessment` memulai kuis di PACE.
+Semua URL dan request HTTP berada di `src/services/ApiService.js`. Fungsi `getGhostingDestinations` membaca katalog destinasi nyata dan `getGhostingDestination` mengambil detail destinasi yang dipilih. Fungsi `createAssessment` memulai kuis di PACE.
 
 Respons error PACE dibaca dari detail. Request memiliki timeout 12 detik. GET dan submit yang idempotent dapat diulang sekali setelah gangguan jaringan atau HTTP 502/503/504; peringatan retry memakai field terstruktur. Register, login, dan pembuatan sesi tidak diulang otomatis.
 
@@ -108,9 +108,11 @@ Atur EXPO_PUBLIC_API_URL di .env ke URL HTTPS server dengan path /api. Pastikan 
 
 ## API dua kelompok mitra
 
-Di Beranda, pilih **Buka Museum Sandi** untuk membaca cerita publik dari `GET https://stw.stei.site/api/ghosting/destinations/gstdest00000042`. Tombol **Mulai Kuis Wisata** membuka sesi `travel-vocabulary` melalui API PACE.
+Di Beranda, pilih **Lihat Destinasi**. PACE memuat katalog dari `GET /api/ghosting/destinations?dataset=real`. Cari berdasarkan nama tempat atau kota. Saat destinasi dipilih, PACE mengambil ringkasan, cerita, dan sumber dari `GET /api/ghosting/destinations/{id}`. Aplikasi menyediakan tautan jika `source` berisi URL web. [Swagger GHOSTING](https://stw.stei.site/api/docs/)
 
-Endpoint publik GHOSTING tidak memerlukan key. Simpan key rahasia untuk API mitra yang memerlukannya pada layanan integrasi di luar aplikasi mobile.
+Halaman destinasi menampilkan pilihan kuis tematik berdasarkan `categories` dari GHOSTING. **Kuis Kosakata Wisata Umum** tersedia di semua destinasi. PACE menilai jawaban dan menyimpan progres per konsep. Aplikasi memanggil endpoint publik GHOSTING tanpa kredensial. JWT akun PACE hanya dikirim ke API PACE.
+
+Untuk memakai kuis di aplikasi GHOSTING, backend mereka dapat memanggil API mitra PACE dengan `X-API-Key` yang diberikan PACE dan `learner_ref` berupa ID samaran. PACE mengembalikan soal, skor, dan pembahasan. [Pilihan kuis dan pemetaan tag](../docs/API.md#akses-kelompok-lain)
 
 ## Pemeriksaan
 
@@ -122,7 +124,7 @@ npm run export:android
 
 Tes Jest memeriksa validasi form dan perilaku tombol. Ekspor Android memeriksa bundling; hasil ini bukan APK.
 
-Pengujian emulator mencakup login, katalog, materi, latihan, hasil, progres, prasyarat, pencarian, dan logout menggunakan backend lokal. Pengujian domain publik dan APK belum tersedia.
+Pengujian emulator mencakup login, katalog, materi, latihan, hasil, progres, prasyarat, pencarian, dan logout menggunakan backend lokal. Pengujian domain publik PACE dan APK belum tersedia.
 
 Smoke test ApiService.js memakai HTTP nyata. Buat database PostgreSQL `pace_mobile_test`, lalu jalankan backend uji dengan koneksi database tersebut dari folder backend:
 

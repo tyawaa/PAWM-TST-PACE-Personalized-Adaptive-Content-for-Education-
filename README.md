@@ -12,7 +12,7 @@ Backend menyediakan API lokal melalui Uvicorn dan konfigurasi deployment melalui
 
 Katalog publik tersedia di [API PACE](https://placeholder.stei.site/api/concepts). Akun uji dibuat pada database server deployment.
 
-PACE menyediakan kuis `travel-vocabulary` untuk GHOSTING dan `food-vocabulary` untuk BatasKu. Lihat [daftar endpoint dan contoh request mitra](docs/API.md#akses-kelompok-lain).
+PACE menyediakan empat kuis wisata untuk GHOSTING dan satu kuis `food-vocabulary` untuk BatasKu. Lihat [pilihan kuis dan contoh request mitra](docs/API.md#akses-kelompok-lain).
 
 ## Arsitektur
 
@@ -56,7 +56,7 @@ cd backend
 
 Buka `http://127.0.0.1:8000/api/docs`. Buat akun melalui `POST /api/auth/register`, salin `access_token` dari respons, lalu masukkan ke **Authorize > HTTPBearer**. Hentikan server dengan `Ctrl+C`.
 
-Koneksi database mengikuti `DATABASE_URL`, yang wajib diisi. Tabel dibuat otomatis saat backend atau seed dijalankan. Seed menambahkan 5 konsep dan 45 soal, termasuk 15 soal untuk `travel-vocabulary` dan 15 soal untuk `food-vocabulary`. Seed aman dijalankan ulang. Materi merupakan data contoh dan ditandai `reviewed: false`.
+Koneksi database mengikuti `DATABASE_URL`, yang wajib diisi. Tabel dibuat otomatis saat backend atau seed dijalankan. Seed menyediakan 8 konsep dan 75 soal, termasuk 45 soal untuk empat kuis wisata dan 15 soal untuk `food-vocabulary`. Jalankan ulang seed untuk menambahkan kuis baru ke database yang sudah ada. Materi merupakan data contoh dan ditandai `reviewed: false`.
 
 Di Linux/macOS, gunakan `.venv/bin/python` dari folder utama repository, atau `../.venv/bin/python` dari folder `backend`. Perintah menyalin konfigurasi: `cp .env.example .env`.
 

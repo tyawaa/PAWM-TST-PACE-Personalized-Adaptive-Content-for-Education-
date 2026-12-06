@@ -97,8 +97,8 @@ export default function HomeScreen() {
             <Text style={styles.sectionTitle}>Jelajah Wisata</Text>
           </View>
           <Button
-            title="Buka Museum Sandi"
-            onPress={() => navigation.navigate('MuseumSandi')}
+            title="Lihat Destinasi"
+            onPress={() => navigation.navigate('Destinations')}
             busy={false}
             disabled={false}
           />
