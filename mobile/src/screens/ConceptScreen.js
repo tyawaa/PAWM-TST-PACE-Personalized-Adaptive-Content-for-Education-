@@ -2,15 +2,8 @@ import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import FoodVocabularyLesson from '../components/FoodVocabularyLesson';
-import {
-  BackButton,
-  Button,
-  EmptyState,
-  ErrorText,
-  Loading,
-  PageHeader,
-  Screen,
-} from '../components/Ui';
+import TopicHeader from '../components/TopicHeader';
+import { BackButton, Button, EmptyState, ErrorText, Loading, Screen } from '../components/Ui';
 import { useAuth } from '../context/AuthContext';
 import * as Api from '../services/ApiService';
 import { COLORS } from '../theme/colors';
@@ -125,13 +118,13 @@ export default function ConceptScreen({ route, navigation }) {
     <Screen>
       <BackButton onPress={() => navigation.goBack()} />
       <ScrollView contentContainerStyle={styles.content}>
-        <PageHeader
+        <TopicHeader
           eyebrow={
             (concept.skill === 'reading' ? 'MEMBACA' : 'KOSAKATA') + ' · KELAS ' + concept.grade
           }
           title={concept.title}
           description="Baca materi sebelum mengerjakan latihan."
-          action={null}
+          topic={concept.topic}
         />
         {materials.length === 0 ? (
           <EmptyState

@@ -1,5 +1,6 @@
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import LessonArtwork from '../components/LessonArtwork';
 import PaceMascot from '../components/PaceMascot';
 import {
   ConceptCard,
@@ -100,7 +101,7 @@ export default function HomeScreen() {
             ]}
           >
             <Text style={styles.heroButtonText}>{actionLabel}</Text>
-            <Ionicons name="arrow-forward" size={17} color={COLORS.primaryDark} />
+            <Ionicons name="arrow-forward" size={17} color={COLORS.card} />
           </Pressable>
         </View>
         <View style={styles.progressCard}>
@@ -120,7 +121,7 @@ export default function HomeScreen() {
           style={({ pressed }) => [styles.travelCard, pressed && styles.pressed]}
         >
           <View style={styles.travelIcon}>
-            <Ionicons name="compass-outline" size={24} color={COLORS.primaryDark} />
+            <LessonArtwork topic="travel" size={39} />
           </View>
           <Text style={styles.travelTitle}>Jelajah Wisata</Text>
           <Ionicons name="chevron-forward" size={18} color={COLORS.muted} />
@@ -170,7 +171,7 @@ const styles = StyleSheet.create({
   },
   initial: { fontFamily: FONTS.display, color: COLORS.primary, fontSize: 17 },
   hero: {
-    backgroundColor: COLORS.primaryDark,
+    backgroundColor: COLORS.accent,
     borderRadius: 19,
     padding: 17,
     marginHorizontal: 20,
@@ -186,24 +187,24 @@ const styles = StyleSheet.create({
     width: 105,
     height: 105,
     borderRadius: 53,
-    backgroundColor: COLORS.accent,
+    backgroundColor: COLORS.accentSoft,
   },
   heroTagText: {
     fontFamily: FONTS.bodyBold,
-    color: COLORS.accentSoft,
+    color: COLORS.text,
     fontSize: 11,
     letterSpacing: 1,
   },
   heroTitle: {
     fontFamily: FONTS.display,
-    color: COLORS.card,
+    color: COLORS.text,
     fontSize: 29,
     lineHeight: 32,
   },
-  heroLesson: { fontFamily: FONTS.bodyBold, fontSize: 15, lineHeight: 21, color: COLORS.card },
+  heroLesson: { fontFamily: FONTS.bodyBold, fontSize: 15, lineHeight: 21, color: COLORS.text },
   heroText: {
     fontFamily: FONTS.body,
-    color: COLORS.coverText,
+    color: COLORS.text,
     fontSize: 14,
     lineHeight: 21,
     marginTop: 5,
@@ -217,9 +218,9 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingHorizontal: 14,
     borderRadius: 11,
-    backgroundColor: COLORS.accentSoft,
+    backgroundColor: COLORS.backpack,
   },
-  heroButtonText: { fontFamily: FONTS.bodyBold, color: COLORS.primaryDark, fontSize: 14 },
+  heroButtonText: { fontFamily: FONTS.bodyBold, color: COLORS.card, fontSize: 14 },
   pressed: { opacity: 0.65 },
   travelCard: {
     marginHorizontal: 24,
@@ -238,7 +239,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: COLORS.accentSoft,
+    backgroundColor: COLORS.scarfSoft,
   },
   travelTitle: { flex: 1, fontFamily: FONTS.heading, fontSize: 19, color: COLORS.text },
   progressCard: {

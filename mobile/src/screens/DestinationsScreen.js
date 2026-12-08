@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { BackButton, EmptyState, Field, Loading, PageHeader, Screen } from '../components/Ui';
+import { BackButton, EmptyState, Field, Loading, Screen } from '../components/Ui';
+import TopicHeader from '../components/TopicHeader';
 import { errorMessage, getGhostingDestinations } from '../services/ApiService';
 import { COLORS } from '../theme/colors';
 import { FONTS } from '../theme/typography';
@@ -38,11 +39,11 @@ export default function DestinationsScreen({ navigation }) {
   return (
     <Screen>
       <BackButton onPress={() => navigation.goBack()} />
-      <PageHeader
+      <TopicHeader
         eyebrow="KATALOG GHOSTING"
         title="Destinasi Wisata"
         description={destinations ? destinations.length + ' destinasi nyata' : null}
-        action={null}
+        topic="travel"
       />
       {visibleDestinations ? (
         <>
@@ -126,7 +127,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: COLORS.sky,
+    backgroundColor: COLORS.scarfSoft,
   },
   label: { flex: 1, gap: 3 },
   name: { fontFamily: FONTS.heading, color: COLORS.text, fontSize: 16 },

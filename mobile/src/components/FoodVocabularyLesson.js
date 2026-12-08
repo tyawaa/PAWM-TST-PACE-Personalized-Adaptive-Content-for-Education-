@@ -5,6 +5,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { COLORS } from '../theme/colors';
 import { FONTS } from '../theme/typography';
 import BatasKuFoodCatalog from './BatasKuFoodCatalog';
+import TopicHeader from './TopicHeader';
 import { BackButton, EmptyState, Loading, Screen } from './Ui';
 
 /** @typedef {{ grade: number, materials: import('../types').Material[] | null, loading: boolean, error: string | null, onRetry: () => void, onBack: () => void, practice: import('react').ReactNode }} FoodVocabularyLessonProps */
@@ -30,20 +31,12 @@ export default function FoodVocabularyLesson({
   return (
     <Screen>
       <BackButton onPress={onBack} />
-      <View style={styles.hero}>
-        <View style={styles.heroCopy}>
-          <Text style={styles.eyebrow}>KOSAKATA · KELAS {grade}</Text>
-          <Text accessibilityRole="header" style={styles.title}>
-            Food Vocabulary
-          </Text>
-          <Text style={styles.description}>
-            Baca porsi dan kandungan makanan dalam bahasa Inggris.
-          </Text>
-        </View>
-        <View style={styles.heroIcon}>
-          <Ionicons name="restaurant-outline" size={29} color={COLORS.text} />
-        </View>
-      </View>
+      <TopicHeader
+        eyebrow={`KOSAKATA · KELAS ${grade}`}
+        title="Food Vocabulary"
+        description="Baca porsi dan kandungan makanan dalam bahasa Inggris."
+        topic="food"
+      />
       <View accessibilityRole="tablist" style={styles.tabs}>
         {TABS.map(({ id, label, icon }) => {
           const selected = tab === id;
@@ -105,31 +98,6 @@ export default function FoodVocabularyLesson({
 }
 
 const styles = StyleSheet.create({
-  hero: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-    marginHorizontal: 20,
-    marginTop: 4,
-    marginBottom: 14,
-    padding: 16,
-    borderRadius: 12,
-    borderLeftWidth: 4,
-    borderLeftColor: COLORS.accent,
-    backgroundColor: COLORS.card,
-  },
-  heroCopy: { flex: 1, gap: 4 },
-  eyebrow: { fontFamily: FONTS.bodyBold, fontSize: 11, color: COLORS.primary, letterSpacing: 0.7 },
-  title: { fontFamily: FONTS.display, fontSize: 29, lineHeight: 35, color: COLORS.text },
-  description: { fontFamily: FONTS.body, fontSize: 14, lineHeight: 20, color: COLORS.muted },
-  heroIcon: {
-    width: 51,
-    height: 51,
-    borderRadius: 12,
-    backgroundColor: COLORS.accentSoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   tabs: {
     flexDirection: 'row',
     gap: 4,

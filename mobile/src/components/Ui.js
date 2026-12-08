@@ -3,6 +3,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { COLORS } from '../theme/colors';
 import { FONTS } from '../theme/typography';
+import LessonArtwork from './LessonArtwork';
 
 /** @param {import('../types').ChildrenProps} props @returns {import('react').JSX.Element} */
 export function Screen({ children }) {
@@ -164,11 +165,7 @@ export function ConceptCard({ concept, progress, onPress }) {
           { backgroundColor: reading ? COLORS.lilac : (art?.color ?? COLORS.accentSoft) },
         ]}
       >
-        <Ionicons
-          name={reading ? 'reader-outline' : (art?.icon ?? 'chatbubbles-outline')}
-          size={25}
-          color={COLORS.text}
-        />
+        <LessonArtwork topic={concept.topic} size={52} />
       </View>
       <View style={styles.conceptBody}>
         <Text style={styles.conceptMeta}>
@@ -195,9 +192,9 @@ export function ConceptCard({ concept, progress, onPress }) {
 }
 
 const CONCEPT_ART = /** @type {const} */ ([
-  { topic: 'food', icon: 'nutrition-outline', color: COLORS.peach },
-  { topic: 'travel', icon: 'compass-outline', color: COLORS.sky },
-  { topic: 'daily-routines', icon: 'sunny-outline', color: COLORS.primarySoft },
+  { topic: 'food', color: COLORS.peach },
+  { topic: 'travel', color: COLORS.scarfSoft },
+  { topic: 'daily-routines', color: COLORS.accentSoft },
 ]);
 
 const styles = StyleSheet.create({
@@ -278,11 +275,11 @@ const styles = StyleSheet.create({
   },
   inputError: { borderColor: COLORS.danger },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, gap: 9 },
-  empty: { padding: 22, margin: 20, backgroundColor: COLORS.sky, borderRadius: 22, gap: 14 },
+  empty: { padding: 22, margin: 20, backgroundColor: COLORS.accentSoft, borderRadius: 22, gap: 14 },
   emptyTitle: { fontFamily: FONTS.heading, fontSize: 19, color: COLORS.text },
   emptyMessage: { fontFamily: FONTS.body, color: COLORS.muted, fontSize: 14, lineHeight: 21 },
   track: { height: 12, borderRadius: 8, backgroundColor: COLORS.border, overflow: 'hidden' },
-  fill: { height: '100%', borderRadius: 6, backgroundColor: COLORS.primary },
+  fill: { height: '100%', borderRadius: 6, backgroundColor: COLORS.scarf },
   conceptCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -295,7 +292,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   conceptIcon: {
-    width: 52,
+    width: 58,
     height: 58,
     borderRadius: 15,
     alignItems: 'center',
