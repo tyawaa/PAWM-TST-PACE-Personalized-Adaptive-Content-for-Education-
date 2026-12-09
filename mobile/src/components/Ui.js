@@ -404,8 +404,8 @@ const styles = StyleSheet.create({
   emptyMessage: { fontFamily: FONTS.body, color: COLORS.muted, fontSize: 14, lineHeight: 21 },
   track: { height: 12, borderRadius: 8, backgroundColor: COLORS.border, overflow: 'hidden' },
   fill: { height: '100%', borderRadius: 6, backgroundColor: COLORS.scarf },
-  segments: { flexDirection: 'row', gap: 4, overflow: 'hidden', borderRadius: 8 },
-  segment: { flex: 1, height: 11, borderRadius: 2 },
+  segments: { flexDirection: 'row', gap: 6 },
+  segment: { flex: 1, height: 10, borderRadius: 5 },
   conceptCard: {
     flexDirection: 'row',
     alignItems: 'center',

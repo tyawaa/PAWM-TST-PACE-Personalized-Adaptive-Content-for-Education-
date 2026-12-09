@@ -1,8 +1,9 @@
 import { lessonText } from '../utils/lessonText';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import questionCardBg from '../../assets/quiz-question-card-bg.png';
 import PaceMascot from '../components/PaceMascot';
 import {
   BackButton,
@@ -85,6 +86,13 @@ export default function AssessmentScreen({ route, navigation }) {
       </View>
       <ScrollView key={question.id} style={styles.scroll} contentContainerStyle={styles.content}>
         <View style={styles.questionCard}>
+          <Image
+            accessible={false}
+            pointerEvents="none"
+            resizeMode="cover"
+            source={questionCardBg}
+            style={styles.questionCardBg}
+          />
           <View style={styles.questionCopy}>
             <Text style={styles.instruction}>PILIH SATU JAWABAN</Text>
             <Text accessibilityRole="header" style={styles.prompt}>
@@ -92,7 +100,11 @@ export default function AssessmentScreen({ route, navigation }) {
             </Text>
           </View>
           <View style={styles.questionArt}>
-            <PaceMascot size={76} />
+            <View accessible={false} style={styles.callout}>
+              <Text style={styles.calloutText}>Yuk, jawab!</Text>
+              <View style={styles.calloutTail} />
+            </View>
+            <PaceMascot size={88} variant="quiz" />
           </View>
         </View>
         <View style={styles.options}>
@@ -171,39 +183,83 @@ const styles = StyleSheet.create({
   step: { fontFamily: FONTS.bodyBold, fontSize: 13, color: COLORS.muted },
   questionCard: {
     backgroundColor: COLORS.accentSoft,
-    padding: 15,
-    minHeight: 90,
+    paddingLeft: 18,
+    paddingRight: 10,
+    minHeight: 118,
     borderWidth: 1,
     borderColor: COLORS.accentHighlight,
-    borderRadius: 14,
-    marginBottom: 15,
+    borderRadius: 18,
+    marginBottom: 16,
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'stretch',
     gap: 8,
+    overflow: 'hidden',
     elevation: 2,
+    shadowColor: COLORS.accent,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
   },
-  questionCopy: { flex: 1, gap: 8 },
-  questionArt: { alignSelf: 'flex-end', marginBottom: -11 },
-  prompt: { fontFamily: FONTS.heading, fontSize: 23, lineHeight: 28, color: COLORS.primaryDark },
+  questionCardBg: {
+    ...StyleSheet.absoluteFill,
+    width: '100%',
+    height: '100%',
+  },
+  questionCopy: {
+    flex: 1,
+    justifyContent: 'center',
+    paddingVertical: 16,
+    gap: 9,
+  },
+  questionArt: {
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    paddingTop: 10,
+    flexShrink: 0,
+  },
+  callout: {
+    alignItems: 'center',
+    marginRight: 12,
+    marginBottom: -2,
+    transform: [{ rotate: '-6deg' }],
+  },
+  calloutText: {
+    fontFamily: FONTS.bodySemiBold,
+    fontSize: 11.5,
+    color: COLORS.muted,
+    fontStyle: 'italic',
+  },
+  calloutTail: {
+    width: 9,
+    height: 8,
+    borderLeftWidth: 1.5,
+    borderBottomLeftRadius: 8,
+    borderColor: COLORS.accent,
+    opacity: 0.55,
+    marginTop: 1,
+    marginLeft: 6,
+  },
+  prompt: { fontFamily: FONTS.heading, fontSize: 21, lineHeight: 27, color: COLORS.primaryDark },
   instruction: {
     fontFamily: FONTS.bodyBold,
     color: COLORS.accent,
     fontSize: 10,
-    backgroundColor: COLORS.card,
+    letterSpacing: 0.5,
+    backgroundColor: COLORS.warningPill,
     alignSelf: 'flex-start',
     borderRadius: 8,
     overflow: 'hidden',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    paddingHorizontal: 9,
+    paddingVertical: 5,
   },
-  options: { gap: 9 },
+  options: { gap: 10 },
   option: {
     borderWidth: 1,
     borderColor: COLORS.border,
-    borderRadius: 12,
+    borderRadius: 14,
     backgroundColor: COLORS.card,
-    minHeight: 59,
-    padding: 10,
+    minHeight: 60,
+    padding: 12,
     flexDirection: 'row',
     gap: 12,
     alignItems: 'center',
@@ -212,7 +268,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.scarfSoft,
     borderWidth: 2,
     borderColor: COLORS.scarf,
-    padding: 9,
+    padding: 11,
   },
   optionLetter: {
     width: 33,
