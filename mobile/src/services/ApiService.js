@@ -57,7 +57,39 @@ function responseMessage(payload, status) {
       .filter(Boolean);
     if (messages.length) return messages.join('. ');
   }
+  return statusMessage(status);
+}
+
+/**
+ * Pesan untuk status HTTP yang tidak membawa detail JSON, misalnya halaman HTML
+ * dari gateway Nginx atau Cloudflare (429, 502, 504).
+ * @param {number} status @returns {string}
+ */
+export function statusMessage(status) {
+  if (status === 401) return 'Sesi berakhir atau akses ditolak. Silakan masuk kembali.';
+  if (status === 403) return 'Akses ke layanan ini ditolak.';
+  if (status === 404) return 'Data tidak ditemukan.';
+  if (status === 429) return 'Terlalu banyak permintaan. Tunggu sebentar, lalu coba lagi.';
+  if ([502, 503, 504].includes(status)) {
+    return 'Server sedang tidak tersedia. Coba lagi beberapa saat lagi.';
+  }
+  if (status >= 500) return 'Terjadi kesalahan di server. Coba lagi nanti.';
   return 'Permintaan gagal (HTTP ' + status + '). Coba lagi.';
+}
+
+/** @type {Set<(token: string) => void>} */
+const unauthorizedListeners = new Set();
+
+/**
+ * Daftarkan fungsi yang dipanggil saat API PACE menolak token pengguna (HTTP 401).
+ * Fungsi menerima token yang ditolak agar sesi yang lebih baru tidak ikut dihapus.
+ * @param {(token: string) => void} listener @returns {() => void} fungsi untuk berhenti mendengarkan
+ */
+export function onUnauthorized(listener) {
+  unauthorizedListeners.add(listener);
+  return () => {
+    unauthorizedListeners.delete(listener);
+  };
 }
 
 /** @param {string} url @param {RequestInit} options @param {string | null} token @returns {Promise<unknown>} */
@@ -90,13 +122,19 @@ async function requestOnce(url, options, token, timeoutMs = 12000) {
   } finally {
     clearTimeout(timer);
   }
+  if (response.status === 401 && token) {
+    for (const listener of unauthorizedListeners) listener(token);
+  }
   /** @type {unknown} */
   let payload;
   try {
     payload = JSON.parse(raw);
   } catch {
+    // Gateway dan tunnel dapat membalas dengan HTML, jadi status dibaca sebelum isi.
     throw new ApiError(
-      'Server mengirim respons yang bukan JSON (HTTP ' + response.status + ').',
+      response.ok
+        ? 'Server mengirim respons yang bukan JSON (HTTP ' + response.status + ').'
+        : statusMessage(response.status),
       response.status,
       url,
       raw,

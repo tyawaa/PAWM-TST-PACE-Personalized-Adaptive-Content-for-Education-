@@ -100,7 +100,7 @@ Katalog, materi, dan soal dimuat dari API. Kunci jawaban disimpan di server. Mat
 
 Semua URL dan request HTTP berada di `src/services/ApiService.js`. Fungsi `getGhostingDestinations` membaca katalog destinasi nyata dan `getGhostingDestination` mengambil detail destinasi yang dipilih. Fungsi `createAssessment` memulai kuis di PACE.
 
-Respons error PACE dibaca dari detail. Request memiliki timeout 12 detik. GET dan submit yang idempotent dapat diulang sekali setelah gangguan jaringan atau HTTP 502/503/504; peringatan retry memakai field terstruktur. Register, login, dan pembuatan sesi tidak diulang otomatis.
+Respons error PACE dibaca dari detail. Respons yang bukan JSON, seperti halaman HTML dari Nginx atau Cloudflare, dibaca dari status HTTP sehingga pengguna melihat pesan yang jelas untuk 401, 403, 404, 429, dan 5xx. Jika API PACE menolak token dengan 401, aplikasi keluar otomatis dan kembali ke layar Login dengan pesan sesi berakhir. Request memiliki timeout 12 detik. GET dan submit yang idempotent dapat diulang sekali setelah gangguan jaringan atau HTTP 502/503/504; peringatan retry memakai field terstruktur. Register, login, dan pembuatan sesi tidak diulang otomatis.
 
 ## Memakai URL Cloudflare
 

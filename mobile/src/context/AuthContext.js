@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, useCallback } from 'react';
 import * as Api from '../services/ApiService';
 
 /** @typedef {import('../types').AuthState} AuthState */
@@ -34,6 +34,11 @@ export function AuthProvider({ children }) {
 
   const accessToken = session?.access_token;
   const expiresIn = session?.expires_in;
+  const tokenRef = useRef(/** @type {string | undefined} */ (undefined));
+
+  useEffect(() => {
+    tokenRef.current = accessToken;
+  }, [accessToken]);
 
   /** @type {(name: string) => Promise<void>} */
   const updateName = useCallback(
@@ -45,6 +50,17 @@ export function AuthProvider({ children }) {
       );
     },
     [accessToken],
+  );
+
+  useEffect(
+    () =>
+      Api.onUnauthorized((rejectedToken) => {
+        // Abaikan 401 dari token lama agar sesi yang baru dibuat tidak ikut dihapus.
+        if (rejectedToken !== tokenRef.current) return;
+        setNotice('Sesi sudah berakhir. Silakan masuk kembali.');
+        setSession(null);
+      }),
+    [],
   );
 
   useEffect(() => {
