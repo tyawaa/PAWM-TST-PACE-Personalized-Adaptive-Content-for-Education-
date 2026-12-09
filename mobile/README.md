@@ -1,6 +1,6 @@
 # PACE Mobile
 
-Aplikasi belajar bahasa Inggris dengan React Native dan Expo SDK 57. Kode dipisahkan menjadi components, screens, navigation, context, hooks, utils, theme, dan services.
+Aplikasi belajar bahasa Inggris dengan React Native dan Expo SDK 58. Kode dipisahkan menjadi components, screens, navigation, context, hooks, utils, theme, dan services.
 
 [Dokumentasi PDF aplikasi](../docs/Dokumentasi_PWAM_PACE.pdf) memuat kerangka aplikasi, navigasi, sembilan layar, login, API PACE, dan hasil pengujian lokal.
 
@@ -13,8 +13,8 @@ Aplikasi belajar bahasa Inggris dengan React Native dan Expo SDK 57. Kode dipisa
 | Login dan form | Username, password, dan nama divalidasi sesuai kontrak backend PACE |
 | API PACE | Register, login, katalog, materi, asesmen, submit, progres, rekomendasi |
 | API mitra | Katalog dan cerita destinasi GHOSTING serta katalog makanan BatasKu terhubung |
-| Domain API publik | Belum dikonfigurasi |
-| APK | Konfigurasi EAS preview tersedia; APK belum dibangun |
+| Domain API publik | `https://placeholder.stei.site/api` melalui Cloudflare Tunnel |
+| APK | Profil EAS `preview` menghasilkan APK release dengan URL publik; tautan APK ditambahkan setelah build |
 
 Kode aplikasi menggunakan JavaScript dengan JSDoc dan pemeriksaan tipe ketat melalui TypeScript. Definisi data dan route berada di src/types.d.ts.
 
@@ -22,7 +22,7 @@ Kode aplikasi menggunakan JavaScript dengan JSDoc dan pemeriksaan tipe ketat mel
 
 - Node.js 22.18 atau lebih baru dan npm.
 - Android Studio, SDK Android, dan emulator.
-- Expo Go yang cocok dengan SDK 57. Expo CLI dapat memasangnya ke emulator.
+- Expo Go yang cocok dengan SDK 58. Expo CLI dapat memasangnya ke emulator.
 - Backend PACE yang berjalan dengan data demo.
 - Untuk pengumpulan: repository GitHub, URL API HTTPS aktif, akun Expo untuk EAS Build, dan akses minimal dua kelompok mitra.
 
@@ -139,9 +139,9 @@ npm test
 npm run export:android
 ```
 
-Tes Jest memeriksa validasi form dan perilaku tombol. Ekspor Android memeriksa bundling; hasil ini bukan APK.
+Tes Jest memeriksa validasi form, tombol, layar latihan, Food Vocabulary Challenge, normalisasi data BatasKu, serta penanganan galat ApiService (timeout, 429 dan 502 berupa HTML, API mitra mati, dan logout otomatis saat 401) dengan `fetch` tiruan. Ekspor Android memeriksa bundling; hasil ini bukan APK.
 
-Pengujian emulator mencakup login, katalog, materi, latihan, hasil, progres, prasyarat, pencarian, dan logout menggunakan backend lokal. Pengujian domain publik PACE dan APK belum tersedia.
+Pengujian emulator mencakup login, katalog, materi, latihan, hasil, progres, prasyarat, pencarian, dan logout menggunakan backend lokal. Hasil pengujian terhadap domain publik dan APK release dicatat di laporan testing.
 
 Smoke test ApiService.js memakai HTTP nyata. Buat database PostgreSQL `pace_mobile_test`, lalu jalankan backend uji dengan koneksi database tersebut dari folder backend:
 

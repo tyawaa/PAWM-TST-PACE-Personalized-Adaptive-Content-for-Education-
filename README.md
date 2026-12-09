@@ -142,6 +142,36 @@ Key disimpan di backend mitra. Data siswa tiap kelompok dipisahkan berdasarkan A
 
 Buat akun uji `siswa_demo` melalui `POST /api/auth/register` di Swagger, seperti akun lainnya. Tentukan password saat register dan bagikan secara privat.
 
+Akun uji pada server publik: _isi username dan password sebelum pengumpulan._
+
+## Integrasi dengan kelompok lain
+
+PACE terintegrasi dua arah dengan GHOSTING dan BatasKu. Aplikasi PACE memakai data publik kedua kelompok, dan kedua kelompok memakai API mitra PACE untuk menyajikan kuis.
+
+| Arah | Kelompok | Endpoint | Autentikasi | Dipakai untuk |
+| --- | --- | --- | --- | --- |
+| Mitra → PACE | GHOSTING | `GET https://stw.stei.site/api/ghosting/destinations?dataset=real`, `GET .../destinations/{id}` | Tanpa kredensial | Katalog destinasi dan pemilihan kuis tematik dari `categories` |
+| Mitra → PACE | BatasKu | `GET https://apaaja.stei.fun/api/foods?perPage=100&page={n}` | Tanpa kredensial | Katalog makanan dan Food Vocabulary Challenge |
+| PACE → mitra | GHOSTING | `/api/partner/...` di `https://placeholder.stei.site` | `X-API-Key` per kelompok | Empat kuis kosakata wisata |
+| PACE → mitra | BatasKu | `/api/partner/...` di `https://placeholder.stei.site` | `X-API-Key` per kelompok | Kuis `food-vocabulary` |
+
+Kesepakatan kontrak yang dipakai kedua pihak:
+
+- Respons JSON; katalog memakai paginasi `page`, `perPage`, dan `totalPages`.
+- PACE memberi satu API key unik per kelompok melalui kanal privat; key dapat dicabut atau dirotasi tanpa memengaruhi kelompok lain.
+- Mitra mengirim `learner_ref` berupa ID samaran, bukan data pribadi siswa.
+- Gateway PACE membatasi 10 request/detik (burst 20) dan membalas 429 bila terlampaui.
+- Kontrak PACE terdokumentasi di [panduan API](docs/API.md) dan `https://placeholder.stei.site/api/openapi.json`.
+
+Integrasi dipanggil langsung dari aplikasi melalui `mobile/src/services/ApiService.js`, tanpa layanan perantara terpisah. Endpoint katalog GHOSTING dan BatasKu bersifat publik, sehingga tidak ada rahasia yang perlu disembunyikan di server perantara, dan layanan perantara hanya menambah satu titik kegagalan. Layanan integrasi tidak dijalankan di STB.
+
+Penanganan gangguan: timeout 12 detik, retry sekali untuk kegagalan jaringan dan HTTP 502/503/504, validasi skema respons mitra sebelum dipakai, serta pesan galat dan tombol coba lagi. Materi dan latihan PACE tetap berjalan saat API mitra tidak tersedia.
+
+Bukti pemanggilan:
+
+- _Isi sebelum pengumpulan: screenshot aplikasi PACE yang menampilkan data GHOSTING dan BatasKu._
+- _Isi sebelum pengumpulan: screenshot atau log pemanggilan `/api/partner/...` dari GHOSTING dan BatasKu._
+
 ## Docker dan pengumpulan
 
 Siapkan `.env`, lalu jalankan dari folder utama repository:
