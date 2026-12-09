@@ -114,7 +114,22 @@ Halaman destinasi menampilkan pilihan kuis tematik berdasarkan `categories` dari
 
 Untuk memakai kuis di aplikasi GHOSTING, backend mereka dapat memanggil API mitra PACE dengan `X-API-Key` yang diberikan PACE dan `learner_ref` berupa ID samaran. PACE mengembalikan soal, skor, dan pembahasan. [Pilihan kuis dan pemetaan tag](../docs/API.md#akses-kelompok-lain)
 
-Di **Belajar → Food Vocabulary**, buka tab **Katalog BatasKu** untuk mengambil semua halaman dari `GET https://apaaja.stei.fun/api/foods` tanpa kredensial. Saat katalog gagal dimuat, pengguna dapat mencoba lagi. Materi dan latihan PACE tetap tersedia.
+Di **Belajar → Food Vocabulary**, pengguna dapat membuka tab **Katalog BatasKu** untuk mengambil semua halaman dari `GET https://apaaja.stei.fun/api/foods` tanpa kredensial, atau menekan tombol **Start Challenge** untuk memulai **Food Vocabulary Challenge** yang memanfaatkan data nutrisi langsung dari BatasKu. Materi dan asesmen resmi PACE tetap tersedia meski API mitra sedang bermasalah.
+
+### Food Vocabulary Challenge (Transformasi Data BatasKu)
+
+1. **Alur integrasi**:
+   - Pengguna memilih **Start Challenge** di [FoodVocabularyLesson.js](src/components/FoodVocabularyLesson.js), lalu diarahkan ke [FoodChallengeScreen.js](src/screens/FoodChallengeScreen.js).
+   - Aplikasi memanggil `getBatasKuFoods()` di [ApiService.js](src/services/ApiService.js) untuk mengambil katalog makanan nyata (`name`, `portion_label`, `sugar`, `salt`, `fat`, `caffeine`, `alcohol`, `is_verified`) beserta paginasi (`page`, `totalPages`).
+   - Generator deterministik berbasis template di [foodChallenge.js](src/utils/foodChallenge.js) mengubah data API menjadi hingga 5 soal pilihan ganda berbahasa Inggris yang melatih kosakata nutrisi dan pemahaman label (*amount in serving*, *more/least comparison*, *serving size*, dan *label statement*) dengan urutan soal dan 4 opsi unik yang diacak.
+   - Setiap jawaban langsung menampilkan umpan balik (*Correct!* / *Not quite right.*) beserta penjelasan bahasa Inggris, lalu menampilkan skor akhir, ringkasan jawaban, tombol **Try Again**, serta tautan ke asesmen resmi `food-vocabulary` agar progres belajar tetap dapat dicatat ke sistem progres PACE (`/api/assessments` dan `/api/progress`).
+2. **Ketergantungan API & Konsistensi Satuan**:
+   - Bergantung pada endpoint publik `GET https://apaaja.stei.fun/api/foods?perPage=100&sort=name,id&page={n}` tanpa mengubah kontrak API BatasKu maupun menambah backend baru.
+   - Nilai `sugar`, `salt`, `fat`, dan `alcohol` diproses dalam gram (`g`), sedangkan `caffeine` dalam miligram (`mg`), lalu dinormalisasi ke gram (`toGrams`) sebelum perbandingan antar-nutrisi atau antar-makanan dilakukan.
+3. **Strategi Penanganan Error**:
+   - Timeout request 12 detik (`AbortController`), retry otomatis sekali untuk gangguan jaringan sementara / HTTP `502`/`503`/`504`, serta validasi skema JSON di `ApiService.js`.
+   - Nilai nutrisi yang hilang (`null`, `undefined`, `NaN`, atau negatif) dipertahankan sebagai `null` dan **tidak pernah** dianggap `0`; soal tidak akan memakai field yang hilang tersebut.
+   - Saat API BatasKu gagal dihubungi atau data tidak cukup/kosong, aplikasi menampilkan pesan ramah dan tombol **Coba lagi** tanpa crash dan tanpa mengganti respons dengan data dummy/mock.
 
 ## Pemeriksaan
 

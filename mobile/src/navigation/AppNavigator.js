@@ -17,6 +17,7 @@ import HelpScreen from '../screens/HelpScreen';
 import DestinationsScreen from '../screens/DestinationsScreen';
 import DestinationScreen from '../screens/DestinationScreen';
 import ConceptScreen from '../screens/ConceptScreen';
+import FoodChallengeScreen from '../screens/FoodChallengeScreen';
 import AssessmentScreen from '../screens/AssessmentScreen';
 import ResultScreen from '../screens/ResultScreen';
 import { COLORS } from '../theme/colors';
@@ -126,6 +127,11 @@ export default function AppNavigator() {
               getId={({ params }) => params.destinationId}
             />
             <Stack.Screen name="Concept" component={ConceptScreen} />
+            <Stack.Screen
+              name="FoodChallenge"
+              component={FoodChallengeScreen}
+              options={{ gestureEnabled: false }}
+            />
             <Stack.Screen
               name="Assessment"
               component={AssessmentScreen}

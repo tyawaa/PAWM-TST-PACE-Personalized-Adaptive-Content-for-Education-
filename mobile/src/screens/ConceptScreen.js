@@ -95,6 +95,7 @@ export default function ConceptScreen({ route, navigation }) {
         error={error}
         onRetry={retryMaterials}
         onBack={() => navigation.goBack()}
+        onStartChallenge={() => navigation.navigate('FoodChallenge', { concept })}
         practice={materials && !loading ? practice : null}
       />
     );

@@ -14,6 +14,8 @@ Katalog publik tersedia di [API PACE](https://placeholder.stei.site/api/concepts
 
 PACE menyediakan empat kuis wisata untuk GHOSTING dan satu kuis `food-vocabulary` untuk BatasKu. Lihat [pilihan kuis dan contoh request mitra](docs/API.md#akses-kelompok-lain).
 
+Di sisi aplikasi mobile, data katalog makanan nyata dari API publik BatasKu (`GET https://apaaja.stei.fun/api/foods`) juga ditransformasikan secara langsung menjadi fitur **Food Vocabulary Challenge** melalui tombol **Start Challenge** pada pelajaran `Food Vocabulary` (menghasilkan hingga 5 soal pilihan ganda bahasa Inggris berbasis template deterministik dengan normalisasi satuan `g`/`mg`, umpan balik instan, dan penanganan error/data kosong tanpa data mock). Detail alur integrasi, ketergantungan API, dan penanganan error tersedia di [README aplikasi mobile](mobile/README.md#api-dua-kelompok-mitra).
+
 ## Arsitektur
 
 ```text

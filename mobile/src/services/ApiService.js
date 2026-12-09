@@ -132,21 +132,59 @@ export function errorMessage(error) {
   return 'Terjadi kesalahan yang tidak dikenal.';
 }
 
-/** @param {unknown} value @returns {value is BatasKuFood} */
-function isBatasKuFood(value) {
-  return (
-    isRecord(value) &&
-    typeof value.id === 'string' &&
-    value.id.trim().length > 0 &&
-    typeof value.name === 'string' &&
-    value.name.trim().length > 0 &&
-    typeof value.portion_label === 'string' &&
-    value.portion_label.trim().length > 0 &&
-    typeof value.is_verified === 'boolean' &&
-    [value.sugar, value.salt, value.fat, value.caffeine, value.alcohol].every(
-      (amount) => typeof amount === 'number' && Number.isFinite(amount) && amount >= 0,
-    )
-  );
+/** @type {readonly import('../types').NutrientKey[]} */
+const NUTRIENT_KEYS = ['sugar', 'salt', 'fat', 'caffeine', 'alcohol'];
+
+/** @param {unknown} value @returns {number | null} */
+function parseNutrientAmount(value) {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : null;
+}
+
+/** @param {Record<string, unknown>} record @returns {Partial<Record<import('../types').NutrientKey, string>> | undefined} */
+function parseNutrientUnits(record) {
+  /** @type {Partial<Record<import('../types').NutrientKey, string>>} */
+  const units = {};
+  const rawUnits = isRecord(record.units) ? record.units : null;
+  for (const key of NUTRIENT_KEYS) {
+    const nested = rawUnits?.[key];
+    const suffixed = record[`${key}_unit`];
+    const candidate =
+      typeof nested === 'string' ? nested : typeof suffixed === 'string' ? suffixed : null;
+    if (candidate && candidate.trim()) {
+      units[key] = candidate.trim();
+    }
+  }
+  return Object.keys(units).length > 0 ? units : undefined;
+}
+
+/** @param {unknown} value @returns {BatasKuFood | null} */
+function normalizeBatasKuFood(value) {
+  if (
+    !isRecord(value) ||
+    typeof value.id !== 'string' ||
+    !value.id.trim() ||
+    typeof value.name !== 'string' ||
+    !value.name.trim()
+  ) {
+    return null;
+  }
+  const portionLabel =
+    typeof value.portion_label === 'string' && value.portion_label.trim()
+      ? value.portion_label.trim()
+      : null;
+  const units = parseNutrientUnits(value);
+  return {
+    id: value.id.trim(),
+    name: value.name.trim(),
+    portion_label: portionLabel,
+    sugar: parseNutrientAmount(value.sugar),
+    salt: parseNutrientAmount(value.salt),
+    fat: parseNutrientAmount(value.fat),
+    caffeine: parseNutrientAmount(value.caffeine),
+    alcohol: parseNutrientAmount(value.alcohol),
+    is_verified: typeof value.is_verified === 'boolean' ? value.is_verified : false,
+    ...(units ? { units } : {}),
+  };
 }
 
 /** @returns {Promise<BatasKuFood[]>} */
@@ -163,8 +201,7 @@ export async function getBatasKuFoods() {
       typeof payload.totalPages !== 'number' ||
       !Number.isSafeInteger(payload.totalPages) ||
       payload.totalPages < 0 ||
-      !Array.isArray(payload.items) ||
-      !payload.items.every(isBatasKuFood)
+      !Array.isArray(payload.items)
     ) {
       throw new ApiError(
         'Katalog makanan BatasKu tidak lengkap.',
@@ -173,8 +210,19 @@ export async function getBatasKuFoods() {
         JSON.stringify(payload),
       );
     }
+    const normalizedItems = payload.items.map(normalizeBatasKuFood);
+    if (normalizedItems.some((item) => item === null)) {
+      throw new ApiError(
+        'Katalog makanan BatasKu tidak lengkap.',
+        200,
+        url,
+        JSON.stringify(payload),
+      );
+    }
     totalPages = payload.totalPages;
-    for (const food of payload.items) foods.set(food.id, food);
+    for (const food of normalizedItems) {
+      if (food) foods.set(food.id, food);
+    }
   }
   return [...foods.values()];
 }

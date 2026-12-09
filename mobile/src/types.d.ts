@@ -85,16 +85,26 @@ export type LearningLoad = {
   refresh: () => void;
 };
 export type MaterialsResponse = { items: Material[]; notice: string };
+export type NutrientKey = 'sugar' | 'salt' | 'fat' | 'caffeine' | 'alcohol';
 export type BatasKuFood = {
   id: string;
   name: string;
-  portion_label: string;
-  sugar: number;
-  salt: number;
-  fat: number;
-  caffeine: number;
-  alcohol: number;
+  portion_label: string | null;
+  sugar: number | null;
+  salt: number | null;
+  fat: number | null;
+  caffeine: number | null;
+  alcohol: number | null;
   is_verified: boolean;
+  units?: Partial<Record<NutrientKey, string>>;
+};
+export type ChallengeQuestion = {
+  id: string;
+  type: 'amount' | 'more' | 'least' | 'serving' | 'statement';
+  prompt: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
 };
 export type GhostingDestinationSummary = {
   id: string;
@@ -131,6 +141,7 @@ export type RootStackParamList = {
   Destinations: undefined;
   Destination: { destinationId: string };
   Concept: { concept: Concept };
+  FoodChallenge: { concept?: Concept } | undefined;
   Assessment: { assessment: Assessment; concept?: Concept };
   Result: {
     result: AssessmentResult;
@@ -143,5 +154,6 @@ export type AppNavigation = NativeStackNavigationProp<RootStackParamList>;
 export type DestinationsScreenProps = NativeStackScreenProps<RootStackParamList, 'Destinations'>;
 export type DestinationScreenProps = NativeStackScreenProps<RootStackParamList, 'Destination'>;
 export type ConceptScreenProps = NativeStackScreenProps<RootStackParamList, 'Concept'>;
+export type FoodChallengeScreenProps = NativeStackScreenProps<RootStackParamList, 'FoodChallenge'>;
 export type AssessmentScreenProps = NativeStackScreenProps<RootStackParamList, 'Assessment'>;
 export type ResultScreenProps = NativeStackScreenProps<RootStackParamList, 'Result'>;

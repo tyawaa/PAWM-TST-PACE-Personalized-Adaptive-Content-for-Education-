@@ -28,14 +28,18 @@ function FoodCard({ food }) {
       </Text>
       <View style={styles.serving}>
         <Ionicons name="pie-chart-outline" size={15} color={COLORS.primary} />
-        <Text style={styles.servingText}>Porsi (serving): {food.portion_label}</Text>
+        <Text style={styles.servingText}>
+          Porsi (serving): {food.portion_label ?? 'Tidak tersedia'}
+        </Text>
       </View>
       <View style={styles.amounts}>
         {amounts.map(({ label, value, unit }) => (
           <View key={label} style={styles.measure}>
             <Text style={styles.measureLabel}>{label}</Text>
             <Text style={styles.measureValue}>
-              {amountFormat.format(value)} {unit}
+              {value !== null && value !== undefined
+                ? `${amountFormat.format(value)} ${unit}`
+                : '—'}
             </Text>
           </View>
         ))}

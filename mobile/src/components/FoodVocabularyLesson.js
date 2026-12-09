@@ -9,7 +9,7 @@ import MaterialText from './MaterialText';
 import TopicHeader from './TopicHeader';
 import { BackButton, EmptyState, Loading, Screen } from './Ui';
 
-/** @typedef {{ grade: number, materials: import('../types').Material[] | null, loading: boolean, error: string | null, onRetry: () => void, onBack: () => void, practice: import('react').ReactNode }} FoodVocabularyLessonProps */
+/** @typedef {{ grade: number, materials: import('../types').Material[] | null, loading: boolean, error: string | null, onRetry: () => void, onBack: () => void, onStartChallenge: () => void, practice: import('react').ReactNode }} FoodVocabularyLessonProps */
 
 const TABS = /** @type {const} */ ([
   { id: 'material', label: 'Materi', icon: 'book-outline' },
@@ -24,6 +24,7 @@ export default function FoodVocabularyLesson({
   error,
   onRetry,
   onBack,
+  onStartChallenge,
   practice,
 }) {
   const [tab, setTab] = useState(/** @type {(typeof TABS)[number]['id']} */ ('material'));
@@ -95,6 +96,16 @@ export default function FoodVocabularyLesson({
         </ScrollView>
       )}
       <View style={[styles.footer, { paddingBottom: Math.max(12, insets.bottom) }]}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Start Challenge"
+          onPress={onStartChallenge}
+          style={({ pressed }) => [styles.challengeButton, pressed && styles.pressed]}
+        >
+          <Ionicons name="flash-outline" size={18} color={COLORS.accent} accessible={false} />
+          <Text style={styles.challengeButtonText}>Start Challenge</Text>
+          <Text style={styles.challengeBadge}>BatasKu</Text>
+        </Pressable>
         {practice}
       </View>
     </Screen>
@@ -139,11 +150,39 @@ const styles = StyleSheet.create({
   paragraph: { fontFamily: FONTS.body, fontSize: 16, lineHeight: 27, color: COLORS.text },
   materialNote: { fontFamily: FONTS.body, fontSize: 12, lineHeight: 18, color: COLORS.muted },
   footer: {
-    paddingTop: 8,
+    paddingTop: 10,
     paddingHorizontal: 20,
     gap: 8,
     borderTopWidth: 1,
     borderTopColor: COLORS.border,
     backgroundColor: COLORS.card,
   },
+  challengeButton: {
+    minHeight: 46,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderColor: COLORS.accentHighlight,
+    backgroundColor: COLORS.accentSoft,
+    paddingHorizontal: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  challengeButtonText: {
+    fontFamily: FONTS.bodyBold,
+    fontSize: 15,
+    color: COLORS.primaryDark,
+  },
+  challengeBadge: {
+    fontFamily: FONTS.bodyBold,
+    fontSize: 10.5,
+    color: COLORS.accent,
+    backgroundColor: COLORS.warningPill,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 8,
+    overflow: 'hidden',
+  },
+  pressed: { opacity: 0.78 },
 });
