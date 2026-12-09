@@ -1,4 +1,5 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import StudyHelp from '../components/StudyHelp';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Button, Screen, TextButton } from '../components/Ui';
 import { COLORS } from '../theme/colors';
@@ -48,6 +49,7 @@ export default function ResultScreen({ route, navigation }) {
             </View>
             <Text style={styles.question}>{questions[index].prompt}</Text>
             <Text style={styles.explanation}>{feedback.explanation}</Text>
+            <StudyHelp assessmentId={result.assessment_id} questionId={feedback.question_id} />
           </View>
         ))}
         <View style={styles.actions}>

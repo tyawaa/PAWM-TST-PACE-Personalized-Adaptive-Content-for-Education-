@@ -11,7 +11,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from psycopg import OperationalError
 from psycopg.errors import UniqueViolation
 
-from . import learning
+from . import learning, study_ai
 from .config import Settings
 from .database import connect, initialize
 from .schemas import AssessmentCreate, Login, Register, Submission, TokenView, UserView
@@ -184,6 +184,15 @@ def create_app(settings: Settings | None = None):
         return learning.submit_assessment(
             settings.database_url, user["id"], assessment_id, payload.answers
         )
+
+    @api.post("/assessments/{assessment_id}/questions/{question_id}/ai/{action}", tags=["pembelajaran"])
+    async def question_help(
+        assessment_id: str, question_id: str, action: study_ai.StudyAction, user=Depends(current_user)
+    ):
+        context = await to_thread.run_sync(
+            study_ai.question_context, settings.database_url, user["id"], assessment_id, question_id
+        )
+        return await study_ai.study_help(settings, action, context)
 
     @api.get("/progress", tags=["pembelajaran"])
     def progress(user=Depends(current_user)):

@@ -167,3 +167,9 @@ cd backend
 ```
 
 Buat database PostgreSQL `pace_test` terlebih dahulu. Tes memerlukan `TEST_DATABASE_URL`, memakai schema acak terpisah yang dihapus setelah selesai, dan tidak memakai tabel aplikasi. Tes memeriksa login, penilaian, prasyarat, submit berulang/bersamaan, kepemilikan sesi, pemisahan mitra, dan persistensi progres.
+
+## Latihan AI
+
+Setelah mengirim asesmen, siswa dapat memilih **Jelaskan jawaban saya** untuk membahas pilihannya atau **Buat soal serupa dengan AI** untuk berlatih lagi. Soal tambahan dapat dijawab langsung di layar hasil dan tidak memengaruhi progres.
+
+Buat kunci proyek di [OpenAI Platform](https://platform.openai.com/api-keys), lalu isi `OPENAI_API_KEY` di `.env` pada root proyek. Model bawaan adalah `gpt-4o-mini` dan dapat diganti melalui `OPENAI_MODEL`. Untuk instalasi Docker Compose, jalankan `docker compose up -d --build core-service gateway` dan `docker compose restart gateway` agar konfigurasi batas waktu Nginx ikut dimuat. Pembahasan bawaan tetap tersedia tanpa kunci.

@@ -61,9 +61,9 @@ function responseMessage(payload, status) {
 }
 
 /** @param {string} url @param {RequestInit} options @param {string | null} token @returns {Promise<unknown>} */
-async function requestOnce(url, options, token) {
+async function requestOnce(url, options, token, timeoutMs = 12000) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 12000);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   /** @type {Response} */
   let response;
   let raw = '';
@@ -327,4 +327,17 @@ export async function submitAssessment(assessmentId, answers, token) {
       token,
     )
   );
+}
+
+/** @param {string} assessmentId @param {string} questionId @param {'explanation'|'practice'} action @param {string} token */
+export async function requestStudyHelp(assessmentId, questionId, action, token) {
+  const url =
+    getBaseUrl() +
+    '/assessments/' +
+    encodeURIComponent(assessmentId) +
+    '/questions/' +
+    encodeURIComponent(questionId) +
+    '/ai/' +
+    action;
+  return requestOnce(url, { method: 'POST' }, token, 45000);
 }

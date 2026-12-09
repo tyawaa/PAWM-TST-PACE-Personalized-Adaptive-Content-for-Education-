@@ -16,6 +16,9 @@ class Settings:
     token_minutes: int = 60
     allowed_origins: tuple[str, ...] = ()
 
+    openai_api_key: str = field(default="", repr=False)
+    openai_model: str = "gpt-4o-mini"
+
     def __post_init__(self):
         if not self.database_url:
             raise ValueError("DATABASE_URL wajib diisi dengan koneksi PostgreSQL.")
@@ -50,6 +53,8 @@ class Settings:
             jwt_secret=os.getenv("JWT_SECRET", ""),
             partner_keys=json.loads(os.getenv("PARTNER_API_KEYS", "{}")),
             token_minutes=int(os.getenv("TOKEN_MINUTES", "60")),
+            openai_api_key=os.getenv("OPENAI_API_KEY", "").strip(),
+            openai_model=os.getenv("OPENAI_MODEL") or "gpt-4o-mini",
             allowed_origins=tuple(
                 origin.strip()
                 for origin in os.getenv("ALLOWED_ORIGINS", "").split(",")

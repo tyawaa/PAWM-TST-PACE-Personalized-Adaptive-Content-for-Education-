@@ -91,6 +91,20 @@ class PaceAPITest(unittest.TestCase):
             headers=headers,
         )
 
+    def test_question_help_requires_own_submitted_assessment(self):
+        _, owner = self.account("a")
+        _, other = self.account("b")
+        assessment = self.assessment(owner)
+        base = f"/api/assessments/{assessment['id']}/questions/"
+        path = base + assessment["questions"][0]["id"] + "/ai/explanation"
+        self.assertEqual(self.client.post(path).status_code, 401)
+        self.assertEqual(self.client.post(path, headers=other).status_code, 404)
+        self.assertEqual(self.client.post(path, headers=owner).status_code, 409)
+        self.assertEqual(self.submit(assessment, owner).status_code, 200)
+        self.assertEqual(self.client.post(path, headers=owner).status_code, 503)
+        response = self.client.post(base + "missing/ai/practice", headers=owner)
+        self.assertEqual(response.status_code, 404)
+
     def test_swagger_documentation_and_openapi(self) -> None:
         docs = self.client.get("/api/docs")
         self.assertEqual(docs.status_code, 200)
