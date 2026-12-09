@@ -11,16 +11,17 @@ from app.study_ai import study_help
 
 class StudyHelpTest(unittest.IsolatedAsyncioTestCase):
     async def request_help(self, action, answer, status=200):
-        settings = Settings("dbname=test", "x" * 32, openai_api_key="test")
+        settings = Settings("dbname=test", "x" * 32, gemini_api_key="test")
         def respond(request):
-            self.assertEqual(request.headers["Authorization"], "Bearer test")
-            self.assertEqual(str(request.url), "https://api.openai.com/v1/chat/completions")
+            self.assertEqual(request.headers["x-goog-api-key"], "test")
+            self.assertEqual(request.url.host, "generativelanguage.googleapis.com")
+            self.assertEqual(request.url.path, "/v1beta/models/gemini-3.1-flash-lite:generateContent")
             body = json.loads(request.content)
-            self.assertEqual(body["model"], "gpt-4o-mini")
-            self.assertEqual(body["response_format"], {"type": "json_object"})
-            self.assertEqual(json.loads(body["messages"][1]["content"]), {"concept": "food"})
-            return httpx.Response(status, json={"choices": [{
-                "finish_reason": "stop", "message": {"content": json.dumps(answer)}
+            self.assertEqual(body["generationConfig"]["responseMimeType"], "application/json")
+            self.assertEqual(json.loads(body["contents"][0]["parts"][0]["text"]), {"concept": "food"})
+            return httpx.Response(status, json={"candidates": [{
+                "finishReason": "STOP",
+                "content": {"parts": [{"thought": True, "text": "planning"}, {"text": json.dumps(answer)}]},
             }]})
 
         client = httpx.AsyncClient(transport=httpx.MockTransport(respond))

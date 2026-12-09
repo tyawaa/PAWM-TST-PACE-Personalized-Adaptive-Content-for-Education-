@@ -53,7 +53,7 @@ def question_context(database_url: str, user_id: str, assessment_id: str, questi
 
 
 async def study_help(settings: Settings, action: StudyAction, context: dict):
-    if not settings.openai_api_key:
+    if not settings.gemini_api_key:
         raise HTTPException(503, "Fitur AI belum diaktifkan oleh pengelola PACE.")
     if action == "explanation":
         instruction = (
@@ -74,26 +74,26 @@ async def study_help(settings: Settings, action: StudyAction, context: dict):
     try:
         async with httpx.AsyncClient(timeout=30) as client:
             response = await client.post(
-                "https://api.openai.com/v1/chat/completions",
-                headers={"Authorization": f"Bearer {settings.openai_api_key}"},
+                f"https://generativelanguage.googleapis.com/v1beta/models/{settings.gemini_model}:generateContent",
+                headers={"x-goog-api-key": settings.gemini_api_key},
                 json={
-                    "model": settings.openai_model,
-                    "messages": [
-                        {"role": "system", "content": instruction},
-                        {"role": "user", "content": json.dumps(context, ensure_ascii=False)},
-                    ],
-                    "response_format": {"type": "json_object"},
-                    "max_completion_tokens": 750,
-                    "store": False,
+                    "systemInstruction": {"parts": [{"text": instruction}]},
+                    "contents": [{"role": "user", "parts": [
+                        {"text": json.dumps(context, ensure_ascii=False)}
+                    ]}],
+                    "generationConfig": {"responseMimeType": "application/json"},
                 },
             )
             if response.status_code == 429:
-                raise HTTPException(429, "Batas penggunaan OpenAI tercapai.")
+                raise HTTPException(429, "Batas penggunaan Gemini tercapai. Coba lagi nanti.")
             response.raise_for_status()
-        choice = response.json()["choices"][0]
-        if choice["finish_reason"] != "stop":
-            raise ValueError("Incomplete OpenAI response")
-        content = choice["message"]["content"]
+        candidate = response.json()["candidates"][0]
+        if candidate["finishReason"] != "STOP":
+            raise ValueError("Incomplete Gemini response")
+        content = "".join(
+            part["text"] for part in candidate["content"]["parts"]
+            if isinstance(part, dict) and not part.get("thought")
+        )
         return schema.model_validate_json(content)
     except httpx.HTTPError:
         raise HTTPException(503, "Layanan AI sedang tidak tersedia. Coba lagi nanti.") from None

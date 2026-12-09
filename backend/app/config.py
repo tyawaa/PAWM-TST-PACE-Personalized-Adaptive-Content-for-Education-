@@ -16,8 +16,8 @@ class Settings:
     token_minutes: int = 60
     allowed_origins: tuple[str, ...] = ()
 
-    openai_api_key: str = field(default="", repr=False)
-    openai_model: str = "gpt-4o-mini"
+    gemini_api_key: str = field(default="", repr=False)
+    gemini_model: str = "gemini-3.1-flash-lite"
 
     def __post_init__(self):
         if not self.database_url:
@@ -53,8 +53,8 @@ class Settings:
             jwt_secret=os.getenv("JWT_SECRET", ""),
             partner_keys=json.loads(os.getenv("PARTNER_API_KEYS", "{}")),
             token_minutes=int(os.getenv("TOKEN_MINUTES", "60")),
-            openai_api_key=os.getenv("OPENAI_API_KEY", "").strip(),
-            openai_model=os.getenv("OPENAI_MODEL") or "gpt-4o-mini",
+            gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip(),
+            gemini_model=os.getenv("GEMINI_MODEL") or "gemini-3.1-flash-lite",
             allowed_origins=tuple(
                 origin.strip()
                 for origin in os.getenv("ALLOWED_ORIGINS", "").split(",")
