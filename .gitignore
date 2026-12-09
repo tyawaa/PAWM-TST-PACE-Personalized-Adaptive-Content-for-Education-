@@ -10,6 +10,7 @@ data/
 backups/
 node_modules/
 .expo/
+/mobile/android/
 dist/
 ~$*.docx
 /.scannerwork
