@@ -1,13 +1,11 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
-import classroomBackground from '../../assets/classroom-background.png';
-import { BackButton, Button, ErrorText, Field, PageHeader, Screen } from '../components/Ui';
+import { StyleSheet, View } from 'react-native';
+import AuthLayout from '../components/AuthLayout';
+import { Button, ErrorText, Field } from '../components/Ui';
 import { useAuth } from '../context/AuthContext';
 import { useAppNavigation } from '../hooks/useAppNavigation';
 import { errorMessage } from '../services/ApiService';
 import { hasErrors, validateRegistration } from '../utils/validators';
-import { COLORS } from '../theme/colors';
-import { FONTS } from '../theme/typography';
 
 /** @returns {import('react').JSX.Element} */
 export default function RegisterScreen() {
@@ -40,79 +38,63 @@ export default function RegisterScreen() {
   }
 
   return (
-    <Screen wallpaper={classroomBackground}>
-      <BackButton onPress={() => navigation.goBack()} />
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
-        <ScrollView keyboardShouldPersistTaps="handled">
-          <PageHeader
-            eyebrow="AKUN PACE"
-            title="Buat akun"
-            description="Buat akun untuk menyimpan hasil latihan dan melihat kemajuanmu."
-            action={null}
-          />
-          <View style={styles.form}>
-            <Field
-              label="Nama"
-              value={name}
-              onChangeText={setName}
-              error={errors.name}
-              secure={false}
-              capitalize="words"
-            />
-            <Field
-              label="Username"
-              value={username}
-              onChangeText={setUsername}
-              error={errors.username}
-              secure={false}
-              capitalize="none"
-            />
-            <Text style={styles.hint}>Pakai huruf kecil, angka, atau underscore.</Text>
-            <Field
-              label="Password"
-              value={password}
-              onChangeText={setPassword}
-              error={errors.password}
-              secure={true}
-              capitalize="none"
-            />
-            <ErrorText message={error} />
-            <View style={styles.gap}>
-              <Button
-                title="Buat akun"
-                onPress={() => {
-                  void submit();
-                }}
-                busy={busy}
-                disabled={false}
-              />
-            </View>
-          </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </Screen>
+    <AuthLayout
+      title="Buat akun baru"
+      subtitle="Simpan hasil latihan dan pantau progres belajarmu."
+      onBack={() => navigation.goBack()}
+      footer={{
+        prompt: 'Sudah punya akun?',
+        actionLabel: 'Masuk di sini',
+        onPress: () => navigation.goBack(),
+      }}
+    >
+      <Field
+        label="Nama Lengkap"
+        placeholder="Masukkan nama lengkap"
+        icon="person-outline"
+        value={name}
+        onChangeText={setName}
+        error={errors.name}
+        secure={false}
+        capitalize="words"
+      />
+      <Field
+        label="Username"
+        placeholder="Masukkan username"
+        icon="at-outline"
+        helperText="Pakai 3–40 huruf kecil, angka, atau underscore."
+        value={username}
+        onChangeText={setUsername}
+        error={errors.username}
+        secure={false}
+        capitalize="none"
+      />
+      <Field
+        label="Password"
+        placeholder="Minimal 8 karakter"
+        icon="lock-closed-outline"
+        value={password}
+        onChangeText={setPassword}
+        error={errors.password}
+        secure={true}
+        capitalize="none"
+      />
+      <ErrorText message={error} />
+      <View style={styles.buttonGap}>
+        <Button
+          title="Buat akun"
+          icon="arrow-forward"
+          onPress={() => {
+            void submit();
+          }}
+          busy={busy}
+          disabled={false}
+        />
+      </View>
+    </AuthLayout>
   );
 }
+
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  form: {
-    marginHorizontal: 20,
-    padding: 18,
-    marginBottom: 26,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    backgroundColor: COLORS.card,
-  },
-  gap: { marginTop: 16 },
-  hint: {
-    fontFamily: FONTS.body,
-    color: COLORS.muted,
-    fontSize: 13,
-    marginTop: -8,
-    marginBottom: 20,
-  },
+  buttonGap: { marginTop: 14 },
 });

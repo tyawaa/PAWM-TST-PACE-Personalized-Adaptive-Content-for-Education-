@@ -82,7 +82,7 @@ export default function HomeScreen() {
             <View style={styles.heroCopy}>
               <Text style={styles.heroTagText}>
                 {concept && next
-                  ? `REKOMENDASI · ${next.action === 'initial_assessment' ? 'ASESMEN AWAL' : 'LATIHAN'}`
+                  ? `REKOMENDASI ${next.action === 'initial_assessment' ? 'ASESMEN AWAL' : 'LATIHAN'}`
                   : 'BELAJAR'}
               </Text>
               <Text style={styles.heroTitle}>{concept ? 'Lanjut Belajar' : 'Ayo Belajar'}</Text>

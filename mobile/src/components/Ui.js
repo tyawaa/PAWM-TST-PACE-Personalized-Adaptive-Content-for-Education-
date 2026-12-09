@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -112,21 +113,75 @@ export function ErrorText({ message }) {
   ) : null;
 }
 
-/** @param {{ label: string, value: string, onChangeText: (value: string) => void, error: string | null, secure: boolean, capitalize: 'none' | 'words' }} props @returns {import('react').JSX.Element} */
-export function Field({ label, value, onChangeText, error, secure, capitalize }) {
+/**
+ * @param {{
+ *   label: string,
+ *   value: string,
+ *   onChangeText: (value: string) => void,
+ *   error: string | null,
+ *   secure: boolean,
+ *   capitalize: 'none' | 'words',
+ *   icon?: import('react').ComponentProps<typeof Ionicons>['name'],
+ *   placeholder?: string,
+ *   helperText?: string,
+ * }} props
+ * @returns {import('react').JSX.Element}
+ */
+export function Field({
+  label,
+  value,
+  onChangeText,
+  error,
+  secure,
+  capitalize,
+  icon,
+  placeholder,
+  helperText,
+}) {
+  const [focused, setFocused] = useState(false);
+  const [revealed, setRevealed] = useState(false);
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
-      <TextInput
-        accessibilityLabel={label}
-        value={value}
-        onChangeText={onChangeText}
-        secureTextEntry={secure}
-        autoCapitalize={capitalize}
-        autoCorrect={false}
-        style={[styles.input, error && styles.inputError]}
-        placeholderTextColor={COLORS.muted}
-      />
+      <View style={[styles.inputRow, focused && styles.inputFocused, error && styles.inputError]}>
+        {icon ? (
+          <Ionicons
+            name={icon}
+            size={19}
+            color={error ? COLORS.danger : focused ? COLORS.primary : COLORS.muted}
+            accessible={false}
+          />
+        ) : null}
+        <TextInput
+          accessibilityLabel={label}
+          value={value}
+          onChangeText={onChangeText}
+          placeholder={placeholder}
+          secureTextEntry={secure && !revealed}
+          autoCapitalize={capitalize}
+          autoCorrect={false}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          style={styles.inputText}
+          placeholderTextColor={COLORS.muted}
+        />
+        {secure ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={revealed ? 'Sembunyikan password' : 'Tampilkan password'}
+            hitSlop={8}
+            onPress={() => setRevealed((current) => !current)}
+            style={styles.eyeButton}
+          >
+            <Ionicons
+              name={revealed ? 'eye-off-outline' : 'eye-outline'}
+              size={20}
+              color={COLORS.muted}
+            />
+          </Pressable>
+        ) : null}
+      </View>
+      {helperText && !error ? <Text style={styles.helper}>{helperText}</Text> : null}
       <ErrorText message={error} />
     </View>
   );
@@ -156,8 +211,8 @@ export function EmptyState({ title, message, onRetry }) {
   );
 }
 
-/** @param {{ value: number }} props @returns {import('react').JSX.Element} */
-export function ProgressBar({ value }) {
+/** @param {{ value: number, fillColor?: string }} props @returns {import('react').JSX.Element} */
+export function ProgressBar({ value, fillColor = COLORS.scarf }) {
   const width = /** @type {import('react-native').DimensionValue} */ (
     Math.max(0, Math.min(100, value)) + '%'
   );
@@ -167,7 +222,7 @@ export function ProgressBar({ value }) {
       accessibilityValue={{ min: 0, max: 100, now: value }}
       style={styles.track}
     >
-      <View style={[styles.fill, { width }]} />
+      <View style={[styles.fill, { width, backgroundColor: fillColor }]} />
     </View>
   );
 }
@@ -213,25 +268,9 @@ export function ConceptCard({ concept, progress, onPress }) {
       </View>
       <View style={styles.conceptBody}>
         <Text style={[styles.conceptMeta, { backgroundColor: tint }]}>
-          {skillLabel(concept.skill).toUpperCase()} · KELAS {concept.grade}
+          {skillLabel(concept.skill).toUpperCase()} KELAS {concept.grade}
         </Text>
         <Text style={styles.conceptTitle}>{concept.title}</Text>
-        <View style={styles.statusRow}>
-          <Ionicons
-            name={locked ? 'lock-closed' : 'ellipse'}
-            size={9}
-            color={locked ? COLORS.muted : COLORS.scarf}
-          />
-          <Text style={styles.conceptStatus}>
-            {locked
-              ? 'Selesaikan pelajaran sebelumnya'
-              : mastered
-                ? 'Sudah dikuasai'
-                : progress?.status === 'needs_practice'
-                  ? 'Ayo berlatih lagi'
-                  : 'Siap dipelajari'}
-          </Text>
-        </View>
       </View>
       <View style={[styles.conceptArrow, locked && styles.lockedArrow]}>
         <Ionicons
@@ -323,20 +362,42 @@ const styles = StyleSheet.create({
     lineHeight: 19,
     marginTop: 8,
   },
-  field: { marginBottom: 17 },
-  label: { fontFamily: FONTS.bodyBold, color: COLORS.text, fontSize: 13, marginBottom: 8 },
-  input: {
-    fontFamily: FONTS.body,
+  field: { marginBottom: 16 },
+  label: { fontFamily: FONTS.bodyBold, color: COLORS.text, fontSize: 13.5, marginBottom: 7 },
+  inputRow: {
     minHeight: 52,
     borderWidth: 1,
-    borderColor: COLORS.inputBorder,
-    borderRadius: 16,
+    borderColor: COLORS.border,
+    borderRadius: 14,
     backgroundColor: COLORS.card,
-    paddingHorizontal: 15,
-    fontSize: 16,
-    color: COLORS.text,
+    paddingHorizontal: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
   },
-  inputError: { borderColor: COLORS.danger },
+  inputFocused: { borderColor: COLORS.primary, borderWidth: 1.5 },
+  inputError: { borderColor: COLORS.danger, borderWidth: 1.5 },
+  inputText: {
+    flex: 1,
+    minHeight: 50,
+    fontFamily: FONTS.body,
+    fontSize: 15.5,
+    color: COLORS.text,
+    paddingVertical: 10,
+  },
+  eyeButton: {
+    width: 34,
+    height: 34,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  helper: {
+    fontFamily: FONTS.body,
+    color: COLORS.muted,
+    fontSize: 12.5,
+    lineHeight: 18,
+    marginTop: 6,
+  },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, gap: 9 },
   empty: { padding: 22, margin: 20, backgroundColor: COLORS.accentSoft, borderRadius: 22, gap: 14 },
   emptyTitle: { fontFamily: FONTS.heading, fontSize: 19, color: COLORS.text },
@@ -378,15 +439,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     marginBottom: 5,
   },
-  conceptTitle: { fontFamily: FONTS.heading, color: COLORS.text, fontSize: 18, marginBottom: 5 },
-  statusRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  conceptStatus: {
-    flexShrink: 1,
-    fontFamily: FONTS.body,
-    color: COLORS.muted,
-    fontSize: 13,
-    lineHeight: 18,
-  },
+  conceptTitle: { fontFamily: FONTS.heading, color: COLORS.text, fontSize: 18 },
   conceptArrow: {
     width: 34,
     height: 34,

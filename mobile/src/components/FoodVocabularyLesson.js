@@ -33,7 +33,7 @@ export default function FoodVocabularyLesson({
     <Screen>
       <BackButton onPress={onBack} />
       <TopicHeader
-        eyebrow={`KOSAKATA · KELAS ${grade}`}
+        eyebrow={`KOSAKATA KELAS ${grade}`}
         title="Food Vocabulary"
         description="Baca porsi dan kandungan makanan dalam bahasa Inggris."
         topic="food"
@@ -87,7 +87,7 @@ export default function FoodVocabularyLesson({
                   />
                 ))}
                 {!material.reviewed && (
-                  <Text style={styles.materialNote}>Materi contoh · belum ditinjau pengelola</Text>
+                  <Text style={styles.materialNote}>Materi contoh, belum ditinjau pengelola</Text>
                 )}
               </View>
             ))

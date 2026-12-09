@@ -57,7 +57,7 @@ export default function ConceptScreen({ route, navigation }) {
     setError(null);
     try {
       const assessment = await Api.createAssessment(concept.id, session.access_token);
-      navigation.navigate('Assessment', { assessment });
+      navigation.navigate('Assessment', { assessment, concept });
     } catch (failure) {
       setError(Api.errorMessage(failure));
     } finally {
@@ -124,7 +124,7 @@ export default function ConceptScreen({ route, navigation }) {
           <BackButton onPress={() => navigation.goBack()} />
         </View>
         <TopicHeader
-          eyebrow={`${skillLabel(concept.skill).toUpperCase()} · KELAS ${concept.grade}`}
+          eyebrow={`${skillLabel(concept.skill).toUpperCase()} KELAS ${concept.grade}`}
           title={concept.title}
           description="Baca materi sebelum mengerjakan latihan."
           topic={concept.topic}
@@ -149,7 +149,7 @@ export default function ConceptScreen({ route, navigation }) {
                 style={styles.body}
               />
               {!material.reviewed ? (
-                <Text style={styles.demo}>Materi contoh · belum ditinjau pengelola</Text>
+                <Text style={styles.demo}>Materi contoh, belum ditinjau pengelola</Text>
               ) : null}
             </View>
           ))

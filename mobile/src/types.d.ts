@@ -131,8 +131,13 @@ export type RootStackParamList = {
   Destinations: undefined;
   Destination: { destinationId: string };
   Concept: { concept: Concept };
-  Assessment: { assessment: Assessment };
-  Result: { result: AssessmentResult; questions: Question[] };
+  Assessment: { assessment: Assessment; concept?: Concept };
+  Result: {
+    result: AssessmentResult;
+    questions: Question[];
+    answers?: Record<string, number>;
+    concept?: Concept;
+  };
 };
 export type AppNavigation = NativeStackNavigationProp<RootStackParamList>;
 export type DestinationsScreenProps = NativeStackScreenProps<RootStackParamList, 'Destinations'>;

@@ -9,11 +9,11 @@ export default function ExpeditionCard({ children }) {
       <Image
         source={expeditionBackground}
         style={styles.background}
-        resizeMode="stretch"
+        resizeMode="cover"
         accessible={false}
         pointerEvents="none"
       />
-      {children}
+      <View style={styles.body}>{children}</View>
     </View>
   );
 }
@@ -22,10 +22,10 @@ const styles = StyleSheet.create({
   card: {
     marginHorizontal: 20,
     marginBottom: 22,
-    padding: 18,
     borderRadius: 18,
     backgroundColor: COLORS.forest,
     overflow: 'hidden',
   },
   background: { ...StyleSheet.absoluteFill, width: '100%', height: '100%' },
+  body: { padding: 18 },
 });

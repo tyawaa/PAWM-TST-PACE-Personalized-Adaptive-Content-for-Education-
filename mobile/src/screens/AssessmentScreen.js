@@ -54,7 +54,12 @@ export default function AssessmentScreen({ route, navigation }) {
         selected_index: answers[entry.id],
       }));
       const result = await submitAssessment(assessment.id, payload, session.access_token);
-      navigation.replace('Result', { result, questions: assessment.questions });
+      navigation.replace('Result', {
+        result,
+        questions: assessment.questions,
+        answers,
+        concept: route.params.concept,
+      });
     } catch (failure) {
       setError(errorMessage(failure));
     } finally {

@@ -28,7 +28,7 @@ function FoodCard({ food }) {
       </Text>
       <View style={styles.serving}>
         <Ionicons name="pie-chart-outline" size={15} color={COLORS.primary} />
-        <Text style={styles.servingText}>Porsi (serving) · {food.portion_label}</Text>
+        <Text style={styles.servingText}>Porsi (serving): {food.portion_label}</Text>
       </View>
       <View style={styles.amounts}>
         {amounts.map(({ label, value, unit }) => (

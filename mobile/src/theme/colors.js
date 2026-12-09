@@ -20,4 +20,11 @@ export const COLORS = /** @type {const} */ ({
   forestTrack: '#668C7B',
   inputBorder: '#718477',
   danger: '#8D2033',
+  dangerSoft: '#F5ECEA',
+  dangerSurface: '#FFFCF5',
+  dangerBorder: '#DFC9C5',
+  successSurface: '#FFFCF5',
+  successBorder: '#C7DDD0',
+  aiSurface: '#EEF4EF',
+  warningPill: '#F4E1BE',
 });
