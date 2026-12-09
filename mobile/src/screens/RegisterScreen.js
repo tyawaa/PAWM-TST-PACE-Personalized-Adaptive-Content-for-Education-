@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import classroomBackground from '../../assets/classroom-background.png';
 import { BackButton, Button, ErrorText, Field, PageHeader, Screen } from '../components/Ui';
 import { useAuth } from '../context/AuthContext';
 import { useAppNavigation } from '../hooks/useAppNavigation';
@@ -39,7 +40,7 @@ export default function RegisterScreen() {
   }
 
   return (
-    <Screen>
+    <Screen wallpaper={classroomBackground}>
       <BackButton onPress={() => navigation.goBack()} />
       <KeyboardAvoidingView
         style={styles.flex}

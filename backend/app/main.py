@@ -14,7 +14,16 @@ from psycopg.errors import UniqueViolation
 from . import learning, study_ai
 from .config import Settings
 from .database import connect, initialize
-from .schemas import AssessmentCreate, Login, Register, Submission, TokenView, UserView
+from .schemas import (
+    AssessmentCreate,
+    Login,
+    ProfileUpdate,
+    Register,
+    Submission,
+    TokenView,
+    UserIdentity,
+    UserView,
+)
 from .security import current_partner, current_user, dummy_hash, make_token, passwords
 
 LearnerRef = Annotated[str, Path(min_length=1, max_length=80, pattern=r"^[a-zA-Z0-9_-]+$")]
@@ -44,7 +53,7 @@ def create_app(settings: Settings | None = None):
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(settings.allowed_origins),
-        allow_methods=["GET", "POST"],
+        allow_methods=["GET", "POST", "PATCH"],
         allow_headers=["Authorization", "Content-Type", "X-API-Key"],
     )
 
@@ -134,6 +143,18 @@ def create_app(settings: Settings | None = None):
     @api.get("/me", response_model=UserView, tags=["akun"])
     def me(user=Depends(current_user)):
         return user
+
+    @api.patch("/me", response_model=UserView, tags=["akun"])
+    def update_profile(payload: ProfileUpdate, user: Annotated[UserIdentity, Depends(current_user)]):
+        with connect(settings.database_url) as db:
+            updated = db.execute(
+                "UPDATE users SET name=%s WHERE id=%s AND partner_id IS NULL "
+                "RETURNING id, username, name",
+                (payload.name.strip(), user["id"]),
+            ).fetchone()
+        if updated is None:
+            raise HTTPException(404, "Akun PACE tidak ditemukan.")
+        return dict(updated)
 
     @api.get("/topics", tags=["katalog"])
     def topics():

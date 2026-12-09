@@ -1,15 +1,38 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Image,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { COLORS } from '../theme/colors';
 import { FONTS } from '../theme/typography';
+import { skillLabel } from '../utils/lessonText';
 import LessonArtwork from './LessonArtwork';
 
-/** @param {import('../types').ChildrenProps} props @returns {import('react').JSX.Element} */
-export function Screen({ children }) {
+/** @param {import('../types').ChildrenProps & { wallpaper?: import('react-native').ImageSourcePropType }} props @returns {import('react').JSX.Element} */
+export function Screen({ children, wallpaper }) {
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={styles.screen}>
-      <View style={styles.frame}>{children}</View>
+    <SafeAreaView
+      edges={['top', 'left', 'right']}
+      style={[styles.screen, wallpaper ? styles.classroom : null]}
+    >
+      <View style={styles.frame}>
+        {wallpaper ? (
+          <Image
+            source={wallpaper}
+            style={styles.wallpaper}
+            resizeMode="cover"
+            accessible={false}
+            pointerEvents="none"
+          />
+        ) : null}
+        {children}
+      </View>
     </SafeAreaView>
   );
 }
@@ -30,8 +53,8 @@ export function PageHeader({ eyebrow, title, description, action }) {
   );
 }
 
-/** @param {{ title: string, onPress: () => void, busy: boolean, disabled: boolean }} props @returns {import('react').JSX.Element} */
-export function Button({ title, onPress, busy, disabled }) {
+/** @param {{ title: string, onPress: () => void, busy: boolean, disabled: boolean, icon?: import('react').ComponentProps<typeof Ionicons>['name'] }} props @returns {import('react').JSX.Element} */
+export function Button({ title, onPress, busy, disabled, icon }) {
   return (
     <Pressable
       accessibilityRole="button"
@@ -48,7 +71,10 @@ export function Button({ title, onPress, busy, disabled }) {
       {busy ? (
         <ActivityIndicator color={COLORS.card} />
       ) : (
-        <Text style={styles.buttonText}>{title}</Text>
+        <>
+          <Text style={styles.buttonText}>{title}</Text>
+          {icon ? <Ionicons name={icon} size={20} color={COLORS.card} accessible={false} /> : null}
+        </>
       )}
     </Pressable>
   );
@@ -146,66 +172,94 @@ export function ProgressBar({ value }) {
   );
 }
 
+/** @param {{ current: number, total: number, fillColor: string, trackColor: string }} props @returns {import('react').JSX.Element} */
+export function ProgressSegments({ current, total, fillColor, trackColor }) {
+  return (
+    <View
+      accessibilityRole="progressbar"
+      accessibilityValue={{ min: 0, max: total, now: current }}
+      style={styles.segments}
+    >
+      {Array.from({ length: total }, (_, index) => (
+        <View
+          key={index}
+          style={[styles.segment, { backgroundColor: index < current ? fillColor : trackColor }]}
+        />
+      ))}
+    </View>
+  );
+}
+
 /** @param {{ concept: import('../types').Concept, progress: import('../types').Progress | undefined, onPress: () => void }} props @returns {import('react').JSX.Element} */
 export function ConceptCard({ concept, progress, onPress }) {
   const mastered = progress?.status === 'mastered';
   const locked = Boolean(progress && progress.missing_prerequisites.length > 0);
   const reading = concept.skill === 'reading';
   const art = CONCEPT_ART.find((entry) => entry.topic === concept.topic);
+  const tint = reading ? COLORS.lilac : (art?.color ?? COLORS.accentSoft);
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={'Pelajari ' + concept.title}
       onPress={onPress}
-      style={({ pressed }) => [styles.conceptCard, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        styles.conceptCard,
+        locked && styles.lockedCard,
+        pressed && styles.pressed,
+      ]}
     >
-      <View
-        style={[
-          styles.conceptIcon,
-          { backgroundColor: reading ? COLORS.lilac : (art?.color ?? COLORS.accentSoft) },
-        ]}
-      >
+      <View style={[styles.conceptIcon, { backgroundColor: tint }, locked && styles.lockedArtwork]}>
         <LessonArtwork topic={concept.topic} size={52} />
       </View>
       <View style={styles.conceptBody}>
-        <Text style={styles.conceptMeta}>
-          {reading ? 'MEMBACA' : 'KOSAKATA'} · KELAS {concept.grade}
+        <Text style={[styles.conceptMeta, { backgroundColor: tint }]}>
+          {skillLabel(concept.skill).toUpperCase()} · KELAS {concept.grade}
         </Text>
         <Text style={styles.conceptTitle}>{concept.title}</Text>
-        <Text style={styles.conceptStatus}>
-          {locked
-            ? 'Selesaikan pelajaran sebelumnya'
-            : mastered
-              ? 'Sudah dikuasai'
-              : progress?.status === 'needs_practice'
-                ? 'Ayo berlatih lagi'
-                : 'Siap dipelajari'}
-        </Text>
+        <View style={styles.statusRow}>
+          <Ionicons
+            name={locked ? 'lock-closed' : 'ellipse'}
+            size={9}
+            color={locked ? COLORS.muted : COLORS.scarf}
+          />
+          <Text style={styles.conceptStatus}>
+            {locked
+              ? 'Selesaikan pelajaran sebelumnya'
+              : mastered
+                ? 'Sudah dikuasai'
+                : progress?.status === 'needs_practice'
+                  ? 'Ayo berlatih lagi'
+                  : 'Siap dipelajari'}
+          </Text>
+        </View>
       </View>
-      <Ionicons
-        name={locked ? 'lock-closed-outline' : mastered ? 'checkmark-circle' : 'arrow-forward'}
-        size={22}
-        color={mastered ? COLORS.primary : COLORS.muted}
-      />
+      <View style={[styles.conceptArrow, locked && styles.lockedArrow]}>
+        <Ionicons
+          name={locked ? 'lock-closed-outline' : mastered ? 'checkmark' : 'arrow-forward'}
+          size={21}
+          color={locked ? COLORS.muted : COLORS.primary}
+        />
+      </View>
     </Pressable>
   );
 }
 
 const CONCEPT_ART = /** @type {const} */ ([
-  { topic: 'food', color: COLORS.peach },
-  { topic: 'travel', color: COLORS.scarfSoft },
-  { topic: 'daily-routines', color: COLORS.accentSoft },
+  { topic: 'food', color: COLORS.accentSoft },
+  { topic: 'travel', color: COLORS.accentSoft },
+  { topic: 'daily-routines', color: COLORS.scarfSoft },
 ]);
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.background },
+  classroom: { backgroundColor: COLORS.classroom },
   frame: {
     flex: 1,
     width: '100%',
     maxWidth: 620,
     alignSelf: 'center',
-    backgroundColor: COLORS.background,
   },
+  wallpaper: { ...StyleSheet.absoluteFill, width: '100%', height: '100%' },
   header: { paddingHorizontal: 20, paddingTop: 18, paddingBottom: 20 },
   headerRow: {
     flexDirection: 'row',
@@ -228,10 +282,18 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     paddingHorizontal: 20,
     backgroundColor: COLORS.primary,
+    flexDirection: 'row',
+    gap: 9,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  buttonText: { fontFamily: FONTS.bodyBold, color: COLORS.card, fontSize: 16, textAlign: 'center' },
+  buttonText: {
+    fontFamily: FONTS.bodyBold,
+    color: COLORS.card,
+    fontSize: 16,
+    textAlign: 'center',
+    flexShrink: 1,
+  },
   disabled: { opacity: 0.45 },
   pressed: { opacity: 0.8 },
   textButton: {
@@ -248,6 +310,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.card,
     borderWidth: 1,
     borderColor: COLORS.border,
+    elevation: 2,
     justifyContent: 'center',
     alignItems: 'center',
     marginLeft: 22,
@@ -266,7 +329,7 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.body,
     minHeight: 52,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: COLORS.inputBorder,
     borderRadius: 16,
     backgroundColor: COLORS.card,
     paddingHorizontal: 15,
@@ -280,6 +343,8 @@ const styles = StyleSheet.create({
   emptyMessage: { fontFamily: FONTS.body, color: COLORS.muted, fontSize: 14, lineHeight: 21 },
   track: { height: 12, borderRadius: 8, backgroundColor: COLORS.border, overflow: 'hidden' },
   fill: { height: '100%', borderRadius: 6, backgroundColor: COLORS.scarf },
+  segments: { flexDirection: 'row', gap: 4, overflow: 'hidden', borderRadius: 8 },
+  segment: { flex: 1, height: 11, borderRadius: 2 },
   conceptCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -287,10 +352,13 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.card,
     borderColor: COLORS.border,
     borderWidth: 1,
-    borderRadius: 13,
-    padding: 17,
+    borderRadius: 17,
+    padding: 15,
     marginBottom: 12,
+    elevation: 2,
   },
+  lockedCard: { backgroundColor: COLORS.neutralSoft },
+  lockedArtwork: { opacity: 0.7 },
   conceptIcon: {
     width: 58,
     height: 58,
@@ -301,11 +369,32 @@ const styles = StyleSheet.create({
   conceptBody: { flex: 1 },
   conceptMeta: {
     fontFamily: FONTS.bodyBold,
-    color: COLORS.muted,
-    fontSize: 12,
-    letterSpacing: 0.3,
+    color: COLORS.primaryDark,
+    fontSize: 10,
+    alignSelf: 'flex-start',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 10,
+    overflow: 'hidden',
     marginBottom: 5,
   },
   conceptTitle: { fontFamily: FONTS.heading, color: COLORS.text, fontSize: 18, marginBottom: 5 },
-  conceptStatus: { fontFamily: FONTS.body, color: COLORS.muted, fontSize: 13, lineHeight: 18 },
+  statusRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  conceptStatus: {
+    flexShrink: 1,
+    fontFamily: FONTS.body,
+    color: COLORS.muted,
+    fontSize: 13,
+    lineHeight: 18,
+  },
+  conceptArrow: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    borderWidth: 1,
+    borderColor: COLORS.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  lockedArrow: { borderWidth: 0 },
 });

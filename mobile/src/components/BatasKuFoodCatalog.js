@@ -116,7 +116,7 @@ export default function BatasKuFoodCatalog() {
 }
 
 const styles = StyleSheet.create({
-  catalog: { flex: 1, backgroundColor: COLORS.background },
+  catalog: { flex: 1 },
   list: { paddingHorizontal: 20, paddingVertical: 16, gap: 12 },
   header: { gap: 4 },
   title: { fontFamily: FONTS.heading, fontSize: 22, lineHeight: 27, color: COLORS.text },

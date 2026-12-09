@@ -1,5 +1,6 @@
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import ExpeditionCard from '../components/ExpeditionCard';
 import LessonArtwork from '../components/LessonArtwork';
 import PaceMascot from '../components/PaceMascot';
 import {
@@ -7,7 +8,7 @@ import {
   EmptyState,
   Loading,
   PageHeader,
-  ProgressBar,
+  ProgressSegments,
   Screen,
 } from '../components/Ui';
 import { useAuth } from '../context/AuthContext';
@@ -52,25 +53,39 @@ export default function HomeScreen() {
         contentContainerStyle={styles.content}
       >
         <PageHeader
-          eyebrow="PACE"
-          title={'Hai, ' + session.user.name.split(' ')[0] + '!'}
+          eyebrow="◈ PACE"
+          title={'Hai, ' + session.user.name.split(' ')[0] + '! 👋'}
           description={null}
           action={
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Buka profil"
-              onPress={() => navigation.navigate('Main', { screen: 'Profil' })}
-              style={styles.avatar}
-            >
-              <Text style={styles.initial}>{session.user.name.charAt(0).toUpperCase()}</Text>
-            </Pressable>
+            <View style={styles.headerActions}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Pengaturan akun"
+                onPress={() => navigation.navigate('ProfileSettings')}
+                style={styles.settings}
+              >
+                <Ionicons name="settings-outline" size={22} color={COLORS.muted} />
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Buka profil"
+                onPress={() => navigation.navigate('Main', { screen: 'Profil' })}
+                style={styles.avatar}
+              >
+                <Text style={styles.initial}>{session.user.name.charAt(0).toUpperCase()}</Text>
+              </Pressable>
+            </View>
           }
         />
-        <View style={styles.hero}>
+        <ExpeditionCard>
           <View style={styles.heroTop}>
             <View style={styles.heroCopy}>
-              <Text style={styles.heroTagText}>{concept ? 'REKOMENDASI' : 'BELAJAR'}</Text>
-              <Text style={styles.heroTitle}>{concept ? 'Lanjut belajar' : 'Ayo belajar'}</Text>
+              <Text style={styles.heroTagText}>
+                {concept && next
+                  ? `REKOMENDASI · ${next.action === 'initial_assessment' ? 'ASESMEN AWAL' : 'LATIHAN'}`
+                  : 'BELAJAR'}
+              </Text>
+              <Text style={styles.heroTitle}>{concept ? 'Lanjut Belajar' : 'Ayo Belajar'}</Text>
             </View>
             <View style={styles.heroArt}>
               <View style={styles.heroSun} />
@@ -101,15 +116,22 @@ export default function HomeScreen() {
             ]}
           >
             <Text style={styles.heroButtonText}>{actionLabel}</Text>
-            <Ionicons name="arrow-forward" size={17} color={COLORS.card} />
+            <Ionicons name="arrow-forward" size={19} color={COLORS.primaryDark} />
           </Pressable>
-        </View>
+        </ExpeditionCard>
         <View style={styles.progressCard}>
           <View style={[styles.sectionRow, styles.progressRow]}>
             <Text style={styles.sectionTitle}>Progres belajar</Text>
             <Text style={styles.percent}>{percentage}%</Text>
           </View>
-          <ProgressBar value={percentage} />
+          {data.concepts.length > 0 ? (
+            <ProgressSegments
+              current={mastered}
+              total={data.concepts.length}
+              fillColor={COLORS.primary}
+              trackColor={COLORS.border}
+            />
+          ) : null}
           <Text style={styles.progressCaption}>
             {mastered} dari {data.concepts.length} konsep sudah dikuasai
           </Text>
@@ -123,7 +145,10 @@ export default function HomeScreen() {
           <View style={styles.travelIcon}>
             <LessonArtwork topic="travel" size={39} />
           </View>
-          <Text style={styles.travelTitle}>Jelajah Wisata</Text>
+          <View style={styles.travelCopy}>
+            <Text style={styles.travelTitle}>Jelajah Wisata</Text>
+            <Text style={styles.travelSubtitle}>Belajar bahasa lewat petualangan seru</Text>
+          </View>
           <Ionicons name="chevron-forward" size={18} color={COLORS.muted} />
         </Pressable>
         <View style={styles.sectionRow}>
@@ -161,22 +186,17 @@ const styles = StyleSheet.create({
   content: { paddingBottom: 22 },
   lessons: { paddingHorizontal: 24 },
   progressRow: { marginHorizontal: 0 },
+  headerActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  settings: { width: 44, height: 44, justifyContent: 'center', alignItems: 'center' },
   avatar: {
     width: 46,
     height: 46,
     borderRadius: 23,
-    backgroundColor: COLORS.peach,
+    backgroundColor: COLORS.accentSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
   initial: { fontFamily: FONTS.display, color: COLORS.primary, fontSize: 17 },
-  hero: {
-    backgroundColor: COLORS.accent,
-    borderRadius: 19,
-    padding: 17,
-    marginHorizontal: 20,
-    marginBottom: 20,
-  },
   heroTop: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   heroCopy: { flex: 1, gap: 7 },
   heroArt: { width: 121, height: 126, justifyContent: 'flex-end', alignItems: 'center' },
@@ -187,24 +207,29 @@ const styles = StyleSheet.create({
     width: 105,
     height: 105,
     borderRadius: 53,
-    backgroundColor: COLORS.accentSoft,
+    backgroundColor: COLORS.accentHighlight,
   },
   heroTagText: {
     fontFamily: FONTS.bodyBold,
-    color: COLORS.text,
-    fontSize: 11,
-    letterSpacing: 1,
+    color: COLORS.accent,
+    backgroundColor: COLORS.accentSoft,
+    fontSize: 9,
+    alignSelf: 'flex-start',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 10,
+    overflow: 'hidden',
   },
   heroTitle: {
     fontFamily: FONTS.display,
-    color: COLORS.text,
+    color: COLORS.card,
     fontSize: 29,
     lineHeight: 32,
   },
-  heroLesson: { fontFamily: FONTS.bodyBold, fontSize: 15, lineHeight: 21, color: COLORS.text },
+  heroLesson: { fontFamily: FONTS.bodyBold, fontSize: 17, lineHeight: 23, color: COLORS.card },
   heroText: {
     fontFamily: FONTS.body,
-    color: COLORS.text,
+    color: COLORS.onForest,
     fontSize: 14,
     lineHeight: 21,
     marginTop: 5,
@@ -218,17 +243,17 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingHorizontal: 14,
     borderRadius: 11,
-    backgroundColor: COLORS.backpack,
+    backgroundColor: COLORS.accentSoft,
   },
-  heroButtonText: { fontFamily: FONTS.bodyBold, color: COLORS.card, fontSize: 14 },
+  heroButtonText: { fontFamily: FONTS.bodyBold, color: COLORS.primaryDark, fontSize: 15 },
   pressed: { opacity: 0.65 },
   travelCard: {
     marginHorizontal: 24,
     marginBottom: 23,
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
+    borderWidth: 1,
+    borderRadius: 14,
     borderColor: COLORS.border,
-    paddingVertical: 11,
+    padding: 12,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
@@ -239,9 +264,11 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: COLORS.scarfSoft,
+    backgroundColor: COLORS.accentSoft,
   },
-  travelTitle: { flex: 1, fontFamily: FONTS.heading, fontSize: 19, color: COLORS.text },
+  travelCopy: { flex: 1 },
+  travelTitle: { fontFamily: FONTS.heading, fontSize: 19, color: COLORS.text },
+  travelSubtitle: { fontFamily: FONTS.body, fontSize: 13, color: COLORS.muted, marginTop: 3 },
   progressCard: {
     marginHorizontal: 24,
     marginBottom: 18,

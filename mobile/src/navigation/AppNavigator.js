@@ -1,8 +1,8 @@
-import { NavigationContainer } from '@react-navigation/native';
+import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { PlatformPressable } from '@react-navigation/elements';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useAuth } from '../context/AuthContext';
@@ -12,6 +12,8 @@ import HomeScreen from '../screens/HomeScreen';
 import LearnScreen from '../screens/LearnScreen';
 import ProgressScreen from '../screens/ProgressScreen';
 import ProfileScreen from '../screens/ProfileScreen';
+import ProfileSettingsScreen from '../screens/ProfileSettingsScreen';
+import HelpScreen from '../screens/HelpScreen';
 import DestinationsScreen from '../screens/DestinationsScreen';
 import DestinationScreen from '../screens/DestinationScreen';
 import ConceptScreen from '../screens/ConceptScreen';
@@ -28,12 +30,25 @@ const createRootStack = createNativeStackNavigator;
 const createTabStack = createBottomTabNavigator;
 const Stack = createRootStack();
 const Tab = createTabStack();
-/** @type {Record<keyof TabParamList, import('react').ComponentProps<typeof Ionicons>['name']>} */
+/** @typedef {import('react').ComponentProps<typeof Ionicons>['name']} IconName */
+/** @type {Record<keyof TabParamList, { active: IconName, inactive: IconName }>} */
 const icons = {
-  Beranda: 'home-outline',
-  Belajar: 'book-outline',
-  Progres: 'stats-chart-outline',
-  Profil: 'person-outline',
+  Beranda: { active: 'home', inactive: 'home-outline' },
+  Belajar: { active: 'book', inactive: 'book-outline' },
+  Progres: { active: 'stats-chart', inactive: 'stats-chart-outline' },
+  Profil: { active: 'person', inactive: 'person-outline' },
+};
+
+const navigationTheme = {
+  ...DefaultTheme,
+  colors: {
+    ...DefaultTheme.colors,
+    background: COLORS.background,
+    card: COLORS.card,
+    border: COLORS.border,
+    primary: COLORS.primary,
+    text: COLORS.text,
+  },
 };
 
 /** @param {import('@react-navigation/bottom-tabs').BottomTabBarButtonProps} props @returns {import('react').JSX.Element} */
@@ -50,7 +65,6 @@ function TabNavigator() {
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarActiveTintColor: COLORS.primary,
-        tabBarActiveBackgroundColor: COLORS.primarySoft,
         tabBarInactiveTintColor: COLORS.muted,
         tabBarButton: TabButton,
         tabBarItemStyle: { marginHorizontal: 4 },
@@ -58,18 +72,24 @@ function TabNavigator() {
           fontFamily: FONTS.bodySemiBold,
           fontSize: 13,
           lineHeight: 18,
-          marginTop: 4,
+          marginTop: 1,
           includeFontPadding: false,
         },
         tabBarStyle: {
-          backgroundColor: COLORS.background,
+          backgroundColor: COLORS.card,
           borderTopColor: COLORS.border,
           paddingTop: 8,
           paddingBottom: bottomPadding,
-          height: 72 + bottomPadding,
+          height: 69 + bottomPadding,
         },
-        tabBarIcon: ({ color, size }) => (
-          <Ionicons name={icons[route.name]} size={size - 2} color={color} />
+        tabBarIcon: ({ color, focused }) => (
+          <View style={[styles.iconPill, focused && styles.activePill]}>
+            <Ionicons
+              name={focused ? icons[route.name].active : icons[route.name].inactive}
+              size={23}
+              color={color}
+            />
+          </View>
         ),
       })}
     >
@@ -85,7 +105,7 @@ function TabNavigator() {
 export default function AppNavigator() {
   const { session } = useAuth();
   return (
-    <NavigationContainer>
+    <NavigationContainer theme={navigationTheme}>
       <Stack.Navigator
         key={session ? session.user.id : 'guest'}
         screenOptions={{
@@ -97,6 +117,8 @@ export default function AppNavigator() {
         {session ? (
           <>
             <Stack.Screen name="Main" component={TabNavigator} />
+            <Stack.Screen name="ProfileSettings" component={ProfileSettingsScreen} />
+            <Stack.Screen name="Help" component={HelpScreen} />
             <Stack.Screen name="Destinations" component={DestinationsScreen} />
             <Stack.Screen
               name="Destination"
@@ -127,6 +149,14 @@ export default function AppNavigator() {
 }
 
 const styles = StyleSheet.create({
+  iconPill: {
+    width: 56,
+    height: 32,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  activePill: { backgroundColor: COLORS.primarySoft },
   tabButton: {
     alignItems: 'center',
     justifyContent: 'center',

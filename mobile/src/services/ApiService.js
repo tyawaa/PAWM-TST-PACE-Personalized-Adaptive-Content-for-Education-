@@ -275,6 +275,17 @@ export async function register(values) {
   );
 }
 
+/** @param {string} name @param {string} token @returns {Promise<import('../types').User>} */
+export async function updateProfile(name, token) {
+  return /** @type {import('../types').User} */ (
+    await requestWithRetry(
+      getBaseUrl() + '/me',
+      { method: 'PATCH', body: JSON.stringify({ name }) },
+      token,
+    )
+  );
+}
+
 /** @param {string} token @returns {Promise<Concept[]>} */
 export async function getConcepts(token) {
   const data = /** @type {{ items: Concept[] }} */ (

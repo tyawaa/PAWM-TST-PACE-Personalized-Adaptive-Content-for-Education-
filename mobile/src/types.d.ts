@@ -112,6 +112,7 @@ export type AuthState = {
   notice: string | null;
   signIn: (values: Credentials) => Promise<void>;
   register: (values: Registration) => Promise<void>;
+  updateName: (name: string) => Promise<void>;
   signOut: () => void;
 };
 export type ChildrenProps = { children: ReactNode };
@@ -125,6 +126,8 @@ export type RootStackParamList = {
   Login: undefined;
   Register: undefined;
   Main: NavigatorScreenParams<TabParamList> | undefined;
+  ProfileSettings: undefined;
+  Help: undefined;
   Destinations: undefined;
   Destination: { destinationId: string };
   Concept: { concept: Concept };

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import classroomBackground from '../../assets/classroom-background.png';
 import { Button, ErrorText, Field, Screen, TextButton } from '../components/Ui';
 import { useAuth } from '../context/AuthContext';
 import { useAppNavigation } from '../hooks/useAppNavigation';
@@ -39,7 +40,7 @@ export default function LoginScreen() {
   }
 
   return (
-    <Screen>
+    <Screen wallpaper={classroomBackground}>
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}

@@ -109,6 +109,10 @@ class Register(Login):
     name: str = Field(min_length=1, max_length=80, pattern=r"\S")
 
 
+class ProfileUpdate(Payload):
+    name: str = Field(min_length=1, max_length=80, pattern=r"\S")
+
+
 class AssessmentCreate(Payload):
     concept_id: str = Field(min_length=1, max_length=80)
 

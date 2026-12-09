@@ -32,17 +32,32 @@ export function AuthProvider({ children }) {
     setSession(null);
   }, []);
 
+  const accessToken = session?.access_token;
+  const expiresIn = session?.expires_in;
+
+  /** @type {(name: string) => Promise<void>} */
+  const updateName = useCallback(
+    async (name) => {
+      if (!accessToken) throw new Error('Ubah profil membutuhkan sesi pengguna.');
+      const user = await Api.updateProfile(name, accessToken);
+      setSession((current) =>
+        current?.access_token === accessToken ? { ...current, user } : current,
+      );
+    },
+    [accessToken],
+  );
+
   useEffect(() => {
-    if (!session) return;
+    if (!accessToken || expiresIn === undefined) return;
     const timer = setTimeout(() => {
       setNotice('Sesi sudah berakhir. Silakan masuk kembali.');
       setSession(null);
-    }, session.expires_in * 1000);
+    }, expiresIn * 1000);
     return () => clearTimeout(timer);
-  }, [session]);
+  }, [accessToken, expiresIn]);
 
   return (
-    <AuthContext.Provider value={{ session, notice, signIn, register, signOut }}>
+    <AuthContext.Provider value={{ session, notice, signIn, register, updateName, signOut }}>
       {children}
     </AuthContext.Provider>
   );

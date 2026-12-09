@@ -20,11 +20,13 @@ export function validateLogin(values) {
 export function validateRegistration(values) {
   return {
     ...validateLogin(values),
-    name:
-      values.name.trim().length >= 1 && values.name.length <= 80
-        ? null
-        : 'Isi nama sepanjang 1–80 karakter.',
+    name: validateName(values.name),
   };
+}
+
+/** @param {string} name @returns {string | null} */
+export function validateName(name) {
+  return name.trim().length >= 1 && name.length <= 80 ? null : 'Isi nama sepanjang 1–80 karakter.';
 }
 
 /** @param {FormErrors} errors @returns {boolean} */

@@ -1,14 +1,15 @@
-import { lessonText } from '../utils/lessonText';
 import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import FoodVocabularyLesson from '../components/FoodVocabularyLesson';
+import MaterialText from '../components/MaterialText';
 import TopicHeader from '../components/TopicHeader';
 import { BackButton, Button, EmptyState, ErrorText, Loading, Screen } from '../components/Ui';
 import { useAuth } from '../context/AuthContext';
 import * as Api from '../services/ApiService';
 import { COLORS } from '../theme/colors';
 import { FONTS } from '../theme/typography';
+import { skillLabel } from '../utils/lessonText';
 
 /** @param {import('../types').ConceptScreenProps} props @returns {import('react').JSX.Element} */
 export default function ConceptScreen({ route, navigation }) {
@@ -75,6 +76,7 @@ export default function ConceptScreen({ route, navigation }) {
       <ErrorText message={error} />
       <Button
         title="Mulai latihan"
+        icon="arrow-forward"
         onPress={() => {
           void start();
         }}
@@ -117,12 +119,12 @@ export default function ConceptScreen({ route, navigation }) {
     );
   return (
     <Screen>
-      <BackButton onPress={() => navigation.goBack()} />
       <ScrollView contentContainerStyle={styles.content}>
+        <View style={styles.back}>
+          <BackButton onPress={() => navigation.goBack()} />
+        </View>
         <TopicHeader
-          eyebrow={
-            (concept.skill === 'reading' ? 'MEMBACA' : 'KOSAKATA') + ' · KELAS ' + concept.grade
-          }
+          eyebrow={`${skillLabel(concept.skill).toUpperCase()} · KELAS ${concept.grade}`}
           title={concept.title}
           description="Baca materi sebelum mengerjakan latihan."
           topic={concept.topic}
@@ -136,9 +138,16 @@ export default function ConceptScreen({ route, navigation }) {
         ) : (
           materials.map((material) => (
             <View key={material.id} style={styles.material}>
-              <Ionicons name="book-outline" size={29} color={COLORS.primary} />
+              <View style={styles.materialHeader}>
+                <Ionicons name="book-outline" size={27} color={COLORS.primary} />
+                <Text style={styles.materialLabel}>Materi Pembelajaran</Text>
+              </View>
               <Text style={styles.materialTitle}>{material.title}</Text>
-              <Text style={styles.body}>{lessonText(concept.id, material.content)}</Text>
+              <MaterialText
+                conceptId={material.concept_id}
+                content={material.content}
+                style={styles.body}
+              />
               {!material.reviewed ? (
                 <Text style={styles.demo}>Materi contoh · belum ditinjau pengelola</Text>
               ) : null}
@@ -156,14 +165,28 @@ export default function ConceptScreen({ route, navigation }) {
 }
 const styles = StyleSheet.create({
   content: { paddingBottom: 30 },
+  back: { marginBottom: 10 },
   material: {
     padding: 24,
-    marginHorizontal: 24,
+    marginHorizontal: 20,
     marginBottom: 15,
     borderRadius: 22,
     borderWidth: 1,
     borderColor: COLORS.border,
     backgroundColor: COLORS.card,
+    elevation: 2,
+  },
+  materialHeader: { flexDirection: 'row', alignItems: 'center', gap: 9 },
+  materialLabel: {
+    flexShrink: 1,
+    fontFamily: FONTS.bodyBold,
+    color: COLORS.muted,
+    fontSize: 13,
+    backgroundColor: COLORS.neutralSoft,
+    borderRadius: 12,
+    overflow: 'hidden',
+    paddingHorizontal: 9,
+    paddingVertical: 4,
   },
   materialTitle: {
     fontFamily: FONTS.heading,
@@ -179,12 +202,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 12,
     padding: 18,
-    marginHorizontal: 24,
+    marginHorizontal: 20,
     marginTop: 7,
     borderRadius: 19,
     backgroundColor: COLORS.lilac,
+    borderWidth: 1,
+    borderColor: COLORS.border,
   },
   tipText: { fontFamily: FONTS.body, color: COLORS.primary, flex: 1, fontSize: 13, lineHeight: 20 },
-  actions: { paddingHorizontal: 24, marginTop: 22, gap: 15 },
+  actions: { paddingHorizontal: 20, marginTop: 22, gap: 15 },
   locked: { fontFamily: FONTS.body, fontSize: 13, lineHeight: 20, color: COLORS.muted },
 });

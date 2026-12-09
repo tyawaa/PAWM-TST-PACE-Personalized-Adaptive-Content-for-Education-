@@ -3,12 +3,13 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import PaceMascot from '../components/PaceMascot';
 import {
   BackButton,
   Button,
   EmptyState,
   ErrorText,
-  ProgressBar,
+  ProgressSegments,
   Screen,
   TextButton,
 } from '../components/Ui';
@@ -70,14 +71,24 @@ export default function AssessmentScreen({ route, navigation }) {
             Soal {index + 1} dari {total}
           </Text>
         </View>
-        <ProgressBar value={((index + 1) / total) * 100} />
+        <ProgressSegments
+          current={index + 1}
+          total={total}
+          fillColor={COLORS.primary}
+          trackColor={COLORS.border}
+        />
       </View>
       <ScrollView key={question.id} style={styles.scroll} contentContainerStyle={styles.content}>
         <View style={styles.questionCard}>
-          <Text accessibilityRole="header" style={styles.prompt}>
-            {lessonText(assessment.concept_id, question.prompt)}
-          </Text>
-          <Text style={styles.instruction}>Pilih satu jawaban.</Text>
+          <View style={styles.questionCopy}>
+            <Text style={styles.instruction}>PILIH SATU JAWABAN</Text>
+            <Text accessibilityRole="header" style={styles.prompt}>
+              {lessonText(assessment.concept_id, question.prompt)}
+            </Text>
+          </View>
+          <View style={styles.questionArt}>
+            <PaceMascot size={76} />
+          </View>
         </View>
         <View style={styles.options}>
           {question.options.map((option, optionIndex) => (
@@ -112,6 +123,7 @@ export default function AssessmentScreen({ route, navigation }) {
         {index === total - 1 ? (
           <Button
             title="Kirim jawaban"
+            icon="checkmark"
             onPress={() => {
               void submit();
             }}
@@ -121,6 +133,7 @@ export default function AssessmentScreen({ route, navigation }) {
         ) : (
           <Button
             title="Lanjut"
+            icon="arrow-forward"
             onPress={() => setIndex((current) => current + 1)}
             busy={false}
             disabled={selected === undefined}
@@ -153,18 +166,30 @@ const styles = StyleSheet.create({
   step: { fontFamily: FONTS.bodyBold, fontSize: 13, color: COLORS.muted },
   questionCard: {
     backgroundColor: COLORS.accentSoft,
-    padding: 17,
-    borderLeftWidth: 4,
-    borderLeftColor: COLORS.accent,
-    borderRadius: 10,
+    padding: 15,
+    minHeight: 90,
+    borderWidth: 1,
+    borderColor: COLORS.accentHighlight,
+    borderRadius: 14,
     marginBottom: 15,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    elevation: 2,
   },
-  prompt: { fontFamily: FONTS.heading, fontSize: 25, lineHeight: 31, color: COLORS.text },
+  questionCopy: { flex: 1, gap: 8 },
+  questionArt: { alignSelf: 'flex-end', marginBottom: -11 },
+  prompt: { fontFamily: FONTS.heading, fontSize: 23, lineHeight: 28, color: COLORS.primaryDark },
   instruction: {
-    fontFamily: FONTS.body,
-    color: COLORS.muted,
-    fontSize: 13,
-    marginTop: 7,
+    fontFamily: FONTS.bodyBold,
+    color: COLORS.accent,
+    fontSize: 10,
+    backgroundColor: COLORS.card,
+    alignSelf: 'flex-start',
+    borderRadius: 8,
+    overflow: 'hidden',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
   },
   options: { gap: 9 },
   option: {
@@ -172,24 +197,29 @@ const styles = StyleSheet.create({
     borderColor: COLORS.border,
     borderRadius: 12,
     backgroundColor: COLORS.card,
-    minHeight: 56,
+    minHeight: 59,
     padding: 10,
     flexDirection: 'row',
     gap: 12,
     alignItems: 'center',
   },
-  selected: { backgroundColor: COLORS.primarySoft, borderColor: COLORS.primary },
+  selected: {
+    backgroundColor: COLORS.scarfSoft,
+    borderWidth: 2,
+    borderColor: COLORS.scarf,
+    padding: 9,
+  },
   optionLetter: {
     width: 33,
     height: 33,
     borderRadius: 9,
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.neutralSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  selectedLetter: { backgroundColor: COLORS.primary },
+  selectedLetter: { backgroundColor: COLORS.primarySoft },
   letter: { fontFamily: FONTS.bodyBold, color: COLORS.muted },
-  selectedLetterText: { color: COLORS.card },
+  selectedLetterText: { color: COLORS.primaryDark },
   optionText: {
     fontFamily: FONTS.bodyBold,
     color: COLORS.text,

@@ -5,6 +5,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { COLORS } from '../theme/colors';
 import { FONTS } from '../theme/typography';
 import BatasKuFoodCatalog from './BatasKuFoodCatalog';
+import MaterialText from './MaterialText';
 import TopicHeader from './TopicHeader';
 import { BackButton, EmptyState, Loading, Screen } from './Ui';
 
@@ -78,9 +79,12 @@ export default function FoodVocabularyLesson({
                   {material.title}
                 </Text>
                 {material.content.split(/\r?\n[ \t]*\r?\n/).map((paragraph, index) => (
-                  <Text key={index} style={styles.paragraph}>
-                    {paragraph}
-                  </Text>
+                  <MaterialText
+                    key={index}
+                    conceptId={material.concept_id}
+                    content={paragraph}
+                    style={styles.paragraph}
+                  />
                 ))}
                 {!material.reviewed && (
                   <Text style={styles.materialNote}>Materi contoh · belum ditinjau pengelola</Text>
@@ -121,7 +125,7 @@ const styles = StyleSheet.create({
   selectedTab: { borderBottomColor: COLORS.primary },
   tabLabel: { flexShrink: 1, fontFamily: FONTS.bodyBold, fontSize: 13, color: COLORS.muted },
   selectedLabel: { color: COLORS.primaryDark },
-  body: { flex: 1, backgroundColor: COLORS.background },
+  body: { flex: 1 },
   materials: { paddingHorizontal: 20, paddingVertical: 16, gap: 14 },
   material: {
     padding: 20,

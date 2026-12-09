@@ -4,7 +4,7 @@
     "slug": "pace-learning",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/pace-app-logo.png",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
@@ -14,13 +14,12 @@
       "package": "id.ac.itb.s18224122.pace",
       "versionCode": 1,
       "adaptiveIcon": {
-        "backgroundColor": "#0277BD",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundColor": "#F6F1E3",
+        "foregroundImage": "./assets/pace-adaptive-foreground.png"
       }
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/pace-app-logo.png"
     },
     "plugins": [
       "expo-font",
@@ -28,12 +27,18 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/splash-icon.png",
-          "imageWidth": 180,
-          "backgroundColor": "#FFFFFF"
+          "image": "./assets/pace-app-logo.png",
+          "imageWidth": 252,
+          "backgroundColor": "#F6F1E3"
         }
       ],
       "expo-status-bar"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "67e6b3d2-3ab7-499d-a0c6-f29ad0c40762"
+      }
+    },
+    "owner": "tyawa"
   }
 }
