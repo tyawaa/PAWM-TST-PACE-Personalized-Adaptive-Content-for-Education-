@@ -1,3 +1,4 @@
+import { lessonText } from '../utils/lessonText';
 import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -137,7 +138,7 @@ export default function ConceptScreen({ route, navigation }) {
             <View key={material.id} style={styles.material}>
               <Ionicons name="book-outline" size={29} color={COLORS.primary} />
               <Text style={styles.materialTitle}>{material.title}</Text>
-              <Text style={styles.body}>{material.content}</Text>
+              <Text style={styles.body}>{lessonText(concept.id, material.content)}</Text>
               {!material.reviewed ? (
                 <Text style={styles.demo}>Materi contoh · belum ditinjau pengelola</Text>
               ) : null}

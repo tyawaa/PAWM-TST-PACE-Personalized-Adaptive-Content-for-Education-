@@ -38,7 +38,7 @@ MATERIALS: list[MaterialSeed] = [
         "greetings",
         "Berkenalan dalam bahasa Inggris",
         "Hello berarti halo. Good morning berarti selamat pagi. Untuk memperkenalkan diri, "
-        "gunakan 'My name is ...'. Untuk menanyakan nama, gunakan 'What is your name%s'. "
+        "gunakan 'My name is ...'. Untuk menanyakan nama, gunakan 'What is your name?'. "
         "Nice to meet you berarti senang berkenalan denganmu.",
     ),
     (
@@ -135,7 +135,7 @@ MATERIALS: list[MaterialSeed] = [
 QUESTION_SETS: dict[str, list[QuestionSeed]] = {
     "greetings": [
         (
-            "Apa arti 'Hello'%s",
+            "Apa arti 'Hello'?",
             ["Halo", "Tidur", "Buku", "Sekolah"],
             0,
             "Hello digunakan untuk menyapa.",
@@ -153,10 +153,10 @@ QUESTION_SETS: dict[str, list[QuestionSeed]] = {
             "My name is Rani berarti nama saya Rani.",
         ),
         (
-            "Bagaimana menanyakan nama%s",
-            ["Where is my book%s", "I am sleeping.", "Goodbye!", "What is your name%s"],
+            "Bagaimana menanyakan nama?",
+            ["Where is my book?", "I am sleeping.", "Goodbye!", "What is your name?"],
             3,
-            "What is your name%s digunakan untuk menanyakan nama.",
+            "Pertanyaan 'What is your name?' digunakan untuk menanyakan nama.",
         ),
         (
             "Arti 'Nice to meet you' adalah ...",
@@ -167,7 +167,7 @@ QUESTION_SETS: dict[str, list[QuestionSeed]] = {
     ],
     "daily-vocabulary": [
         (
-            "Apa arti 'wake up'%s",
+            "Apa arti 'wake up'?",
             ["Bangun tidur", "Membaca", "Berlari", "Tidur"],
             0,
             "Wake up berarti bangun tidur.",
@@ -179,7 +179,7 @@ QUESTION_SETS: dict[str, list[QuestionSeed]] = {
             "Eat breakfast berarti sarapan.",
         ),
         (
-            "Apa arti 'go to school'%s",
+            "Apa arti 'go to school'?",
             ["Pulang ke rumah", "Bermain", "Pergi ke sekolah", "Membaca buku"],
             2,
             "Go to school berarti pergi ke sekolah.",
@@ -199,31 +199,31 @@ QUESTION_SETS: dict[str, list[QuestionSeed]] = {
     ],
     "daily-reading": [
         (
-            "Rani wakes up at six. What time does Rani wake up%s",
+            "Rani wakes up at six. What time does Rani wake up?",
             ["At six", "At seven", "At eight", "At nine"],
             0,
             "Kalimat menyebutkan Rani bangun pada pukul enam.",
         ),
         (
-            "She eats breakfast at home. Where does she eat breakfast%s",
+            "She eats breakfast at home. Where does she eat breakfast?",
             ["At school", "At home", "At the park", "At the shop"],
             1,
             "At home berarti di rumah.",
         ),
         (
-            "She goes to school at seven. Where does she go%s",
+            "She goes to school at seven. Where does she go?",
             ["To the park", "To the shop", "To school", "To bed"],
             2,
             "Kalimat menyebutkan Rani pergi ke sekolah.",
         ),
         (
-            "She reads a book in class. What does she read%s",
+            "She reads a book in class. What does she read?",
             ["A map", "A letter", "A menu", "A book"],
             3,
             "A book berarti sebuah buku.",
         ),
         (
-            "After school, she plays with her friends. When does she play%s",
+            "After school, she plays with her friends. When does she play?",
             ["After school", "Before breakfast", "At midnight", "Before waking up"],
             0,
             "After school berarti setelah sekolah.",
@@ -651,6 +651,8 @@ def seed_demo(database_url: str) -> None:
             )
         for identifier, concept, title, content in MATERIALS:
             version: int = FOOD_CONTENT_VERSION if concept == FOOD_CONCEPT_ID else 1
+            if identifier == "greetings-material":
+                version = 2
             db.execute(
                 """
                 INSERT INTO materials VALUES (%s,%s,%s,%s,%s,%s,%s,%s)
@@ -670,8 +672,13 @@ def seed_demo(database_url: str) -> None:
                 ),
             )
         for concept, questions in QUESTION_SETS.items():
-            version = FOOD_CONTENT_VERSION if concept == FOOD_CONCEPT_ID else 1
             for index, (prompt, options, correct, explanation) in enumerate(questions, 1):
+                version = FOOD_CONTENT_VERSION if concept == FOOD_CONCEPT_ID else 1
+                if (concept == "daily-reading"
+                    or (concept == "greetings" and index in (1, 4))
+                    or (concept == "daily-vocabulary" and index in (1, 3))
+                ):
+                    version = 2
                 db.execute(
                     """
                     INSERT INTO questions VALUES (%s,%s,%s,%s,%s,%s,%s)

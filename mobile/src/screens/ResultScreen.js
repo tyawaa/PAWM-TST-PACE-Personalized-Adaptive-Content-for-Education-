@@ -1,3 +1,4 @@
+import { lessonText } from '../utils/lessonText';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import StudyHelp from '../components/StudyHelp';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -47,8 +48,8 @@ export default function ResultScreen({ route, navigation }) {
                 Soal {index + 1} · {feedback.correct ? 'Benar' : 'Belum tepat'}
               </Text>
             </View>
-            <Text style={styles.question}>{questions[index].prompt}</Text>
-            <Text style={styles.explanation}>{feedback.explanation}</Text>
+            <Text style={styles.question}>{lessonText(result.concept_id, questions[index].prompt)}</Text>
+            <Text style={styles.explanation}>{lessonText(result.concept_id, feedback.explanation)}</Text>
             <StudyHelp assessmentId={result.assessment_id} questionId={feedback.question_id} />
           </View>
         ))}

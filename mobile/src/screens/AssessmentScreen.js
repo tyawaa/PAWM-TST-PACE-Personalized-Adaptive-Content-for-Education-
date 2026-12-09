@@ -1,3 +1,4 @@
+import { lessonText } from '../utils/lessonText';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -74,7 +75,7 @@ export default function AssessmentScreen({ route, navigation }) {
       <ScrollView key={question.id} style={styles.scroll} contentContainerStyle={styles.content}>
         <View style={styles.questionCard}>
           <Text accessibilityRole="header" style={styles.prompt}>
-            {question.prompt}
+            {lessonText(assessment.concept_id, question.prompt)}
           </Text>
           <Text style={styles.instruction}>Pilih satu jawaban.</Text>
         </View>
@@ -83,7 +84,7 @@ export default function AssessmentScreen({ route, navigation }) {
             <Pressable
               key={optionIndex}
               accessibilityRole="radio"
-              accessibilityLabel={option}
+              accessibilityLabel={lessonText(assessment.concept_id, option)}
               accessibilityState={{ checked: selected === optionIndex, disabled: busy }}
               disabled={busy}
               onPress={() => setAnswers((current) => ({ ...current, [question.id]: optionIndex }))}
@@ -98,7 +99,7 @@ export default function AssessmentScreen({ route, navigation }) {
                   {String.fromCharCode(65 + optionIndex)}
                 </Text>
               </View>
-              <Text style={styles.optionText}>{option}</Text>
+              <Text style={styles.optionText}>{lessonText(assessment.concept_id, option)}</Text>
               {selected === optionIndex ? (
                 <Ionicons name="checkmark-circle" size={22} color={COLORS.primary} />
               ) : null}
