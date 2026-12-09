@@ -145,7 +145,9 @@ def create_app(settings: Settings | None = None):
         return user
 
     @api.patch("/me", response_model=UserView, tags=["akun"])
-    def update_profile(payload: ProfileUpdate, user: Annotated[UserIdentity, Depends(current_user)]):
+    def update_profile(
+        payload: ProfileUpdate, user: Annotated[UserIdentity, Depends(current_user)]
+    ):
         with connect(settings.database_url) as db:
             updated = db.execute(
                 "UPDATE users SET name=%s WHERE id=%s AND partner_id IS NULL "
@@ -206,9 +208,14 @@ def create_app(settings: Settings | None = None):
             settings.database_url, user["id"], assessment_id, payload.answers
         )
 
-    @api.post("/assessments/{assessment_id}/questions/{question_id}/ai/{action}", tags=["pembelajaran"])
+    @api.post(
+        "/assessments/{assessment_id}/questions/{question_id}/ai/{action}", tags=["pembelajaran"]
+    )
     async def question_help(
-        assessment_id: str, question_id: str, action: study_ai.StudyAction, user=Depends(current_user)
+        assessment_id: str,
+        question_id: str,
+        action: study_ai.StudyAction,
+        user=Depends(current_user),
     ):
         context = await to_thread.run_sync(
             study_ai.question_context, settings.database_url, user["id"], assessment_id, question_id

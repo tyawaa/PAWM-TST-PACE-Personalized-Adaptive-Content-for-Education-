@@ -674,7 +674,8 @@ def seed_demo(database_url: str) -> None:
         for concept, questions in QUESTION_SETS.items():
             for index, (prompt, options, correct, explanation) in enumerate(questions, 1):
                 version = FOOD_CONTENT_VERSION if concept == FOOD_CONCEPT_ID else 1
-                if (concept == "daily-reading"
+                if (
+                    concept == "daily-reading"
                     or (concept == "greetings" and index in (1, 4))
                     or (concept == "daily-vocabulary" and index in (1, 3))
                 ):

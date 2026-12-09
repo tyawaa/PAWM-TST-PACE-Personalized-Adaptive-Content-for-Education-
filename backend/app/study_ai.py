@@ -33,7 +33,8 @@ def question_context(database_url: str, user_id: str, assessment_id: str, questi
     with connect(database_url) as db:
         row = db.execute(
             "SELECT concept_id, snapshot_json, submitted_at, answers_json FROM assessments "
-            "WHERE id=%s AND user_id=%s", (assessment_id, user_id)
+            "WHERE id=%s AND user_id=%s",
+            (assessment_id, user_id),
         ).fetchone()
     if not row:
         raise HTTPException(404, "Asesmen tidak ditemukan.")
@@ -59,7 +60,7 @@ async def study_help(settings: Settings, action: StudyAction, context: dict):
         instruction = (
             "Jelaskan dalam 2-3 kalimat bahasa Indonesia mengapa pilihan siswa tepat atau "
             "keliru berdasarkan kunci dan referensi. Berikan satu contoh. "
-            'Kembalikan objek JSON dengan properti teks explanation.'
+            "Kembalikan objek JSON dengan properti teks explanation."
         )
         schema = Explanation
     else:
@@ -67,8 +68,8 @@ async def study_help(settings: Settings, action: StudyAction, context: dict):
             "Buat satu soal bahasa Inggris baru yang mandiri dengan konsep dan tingkat kesulitan "
             "yang sama, menggunakan contoh berbeda. Sertakan teks bacaan bila diperlukan. "
             "Sediakan empat pilihan berbeda dengan satu jawaban benar dan pembahasan singkat "
-            'bahasa Indonesia. Kembalikan objek JSON dengan prompt (teks), options (daftar pilihan),'
-            ' correct_index (indeks jawaban benar mulai dari nol), dan explanation (teks).'
+            "bahasa Indonesia. Kembalikan objek JSON dengan prompt (teks), options (daftar pilihan),"
+            " correct_index (indeks jawaban benar mulai dari nol), dan explanation (teks)."
         )
         schema = PracticeQuestion
     try:
@@ -78,9 +79,12 @@ async def study_help(settings: Settings, action: StudyAction, context: dict):
                 headers={"x-goog-api-key": settings.gemini_api_key},
                 json={
                     "systemInstruction": {"parts": [{"text": instruction}]},
-                    "contents": [{"role": "user", "parts": [
-                        {"text": json.dumps(context, ensure_ascii=False)}
-                    ]}],
+                    "contents": [
+                        {
+                            "role": "user",
+                            "parts": [{"text": json.dumps(context, ensure_ascii=False)}],
+                        }
+                    ],
                     "generationConfig": {"responseMimeType": "application/json"},
                 },
             )
@@ -91,7 +95,8 @@ async def study_help(settings: Settings, action: StudyAction, context: dict):
         if candidate["finishReason"] != "STOP":
             raise ValueError("Incomplete Gemini response")
         content = "".join(
-            part["text"] for part in candidate["content"]["parts"]
+            part["text"]
+            for part in candidate["content"]["parts"]
             if isinstance(part, dict) and not part.get("thought")
         )
         return schema.model_validate_json(content)
