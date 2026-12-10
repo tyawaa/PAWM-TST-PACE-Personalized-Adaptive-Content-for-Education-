@@ -3,11 +3,13 @@ import { useFocusEffect } from '@react-navigation/native';
 import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { ApiError, errorMessage, getBatasKuFoods } from '../services/ApiService';
+import { loadWithCache } from '../services/partnerCache';
+import StaleNotice from './StaleNotice';
 import { COLORS } from '../theme/colors';
 import { FONTS } from '../theme/typography';
 import { ErrorText, TextButton } from './Ui';
 
-/** @typedef {{ status: 'loading' } | { status: 'ready', foods: import('../types').BatasKuFood[] } | { status: 'failed' }} CatalogState */
+/** @typedef {{ status: 'loading' } | { status: 'ready', foods: import('../types').BatasKuFood[], staleSince: number | null } | { status: 'failed' }} CatalogState */
 
 const amountFormat = new Intl.NumberFormat('id-ID');
 
@@ -58,9 +60,10 @@ export default function BatasKuFoodCatalog() {
     useCallback(() => {
       let active = true;
       setCatalog({ status: 'loading' });
-      getBatasKuFoods()
-        .then((foods) => {
-          if (active) setCatalog({ status: 'ready', foods });
+      loadWithCache('batasku:foods', getBatasKuFoods)
+        .then(({ data, stale, savedAt }) => {
+          if (active)
+            setCatalog({ status: 'ready', foods: data, staleSince: stale ? savedAt : null });
         })
         .catch((failure) => {
           if (!active) return;
@@ -86,6 +89,13 @@ export default function BatasKuFoodCatalog() {
       ListHeaderComponent={
         catalog.status === 'ready' && catalog.foods.length > 0 ? (
           <View style={styles.header}>
+            {catalog.staleSince !== null ? (
+              <StaleNotice
+                source="BatasKu"
+                savedAt={catalog.staleSince}
+                onRetry={() => setRevision((value) => value + 1)}
+              />
+            ) : null}
             <Text accessibilityRole="header" style={styles.title}>
               Kandungan per porsi
             </Text>
