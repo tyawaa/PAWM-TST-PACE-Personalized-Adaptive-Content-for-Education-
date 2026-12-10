@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { BackButton, EmptyState, Field, Loading, Screen } from '../components/Ui';
+import StaleNotice from '../components/StaleNotice';
 import TopicHeader from '../components/TopicHeader';
 import { errorMessage, getGhostingDestinations } from '../services/ApiService';
+import { loadWithCache } from '../services/partnerCache';
 import { COLORS } from '../theme/colors';
 import { FONTS } from '../theme/typography';
 
@@ -13,14 +15,17 @@ export default function DestinationsScreen({ navigation }) {
     /** @type {import('../types').GhostingDestinationSummary[] | null} */ (null),
   );
   const [loadError, setLoadError] = useState(/** @type {string | null} */ (null));
+  const [staleSince, setStaleSince] = useState(/** @type {number | null} */ (null));
   const [revision, setRevision] = useState(0);
   const [query, setQuery] = useState('');
 
   useEffect(() => {
     let active = true;
-    getGhostingDestinations()
-      .then((items) => {
-        if (active) setDestinations(items);
+    loadWithCache('ghosting:destinations', getGhostingDestinations)
+      .then(({ data, stale, savedAt }) => {
+        if (!active) return;
+        setDestinations(data);
+        setStaleSince(stale ? savedAt : null);
       })
       .catch((failure) => {
         if (active) setLoadError(errorMessage(failure));
@@ -48,6 +53,13 @@ export default function DestinationsScreen({ navigation }) {
       {visibleDestinations ? (
         <>
           <View style={styles.search}>
+            {staleSince !== null ? (
+              <StaleNotice
+                source="GHOSTING"
+                savedAt={staleSince}
+                onRetry={() => setRevision((value) => value + 1)}
+              />
+            ) : null}
             <Field
               label="Cari nama destinasi atau kota"
               value={query}
@@ -107,7 +119,7 @@ export default function DestinationsScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  search: { marginHorizontal: 24 },
+  search: { marginHorizontal: 24, gap: 12 },
   list: { paddingHorizontal: 24, paddingBottom: 30 },
   card: {
     flexDirection: 'row',

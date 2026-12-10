@@ -13,6 +13,7 @@ const topLevelExpoModulesCore = path.join(__dirname, 'node_modules', 'expo-modul
 module.exports = {
   preset: 'jest-expo',
   testMatch: ['**/__tests__/**/*.test.js'],
+  setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],
   ...(fs.existsSync(nestedExpoModulesCore) && !fs.existsSync(topLevelExpoModulesCore)
     ? {
         moduleNameMapper: {

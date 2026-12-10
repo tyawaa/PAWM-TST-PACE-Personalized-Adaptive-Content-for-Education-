@@ -25,6 +25,7 @@ import {
 import { COLORS } from '../theme/colors';
 import { FONTS } from '../theme/typography';
 import { generateFoodChallengeQuestions } from '../utils/foodChallenge';
+import { loadWithCache } from '../services/partnerCache';
 
 /** @typedef {{ status: 'loading' } | { status: 'error', message: string } | { status: 'empty' } | { status: 'ready', questions: import('../types').ChallengeQuestion[], foodCount: number }} ChallengeState */
 
@@ -55,8 +56,8 @@ export default function FoodChallengeScreen({ navigation, route }) {
   useEffect(() => {
     let active = true;
     setState({ status: 'loading' });
-    getBatasKuFoods()
-      .then((foods) => {
+    loadWithCache('batasku:foods', getBatasKuFoods)
+      .then(({ data: foods }) => {
         if (!active) return;
         const questions = generateFoodChallengeQuestions(foods, { maxQuestions: 5 });
         if (questions.length === 0) {

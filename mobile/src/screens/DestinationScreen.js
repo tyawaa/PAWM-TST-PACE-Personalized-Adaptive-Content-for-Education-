@@ -11,6 +11,8 @@ import {
 } from '../components/Ui';
 import { useAuth } from '../context/AuthContext';
 import { createAssessment, errorMessage, getGhostingDestination } from '../services/ApiService';
+import { loadWithCache } from '../services/partnerCache';
+import StaleNotice from '../components/StaleNotice';
 import { COLORS } from '../theme/colors';
 import { FONTS } from '../theme/typography';
 import { getDestinationQuiz } from '../utils/destinationQuiz';
@@ -25,6 +27,7 @@ export default function DestinationScreen({ navigation, route }) {
     /** @type {import('../types').GhostingDestination | null} */ (null),
   );
   const [loadError, setLoadError] = useState(/** @type {string | null} */ (null));
+  const [staleSince, setStaleSince] = useState(/** @type {number | null} */ (null));
   const [sourceError, setSourceError] = useState(/** @type {string | null} */ (null));
   const [quizError, setQuizError] = useState(/** @type {string | null} */ (null));
   const [revision, setRevision] = useState(0);
@@ -35,9 +38,13 @@ export default function DestinationScreen({ navigation, route }) {
 
   useEffect(() => {
     let active = true;
-    getGhostingDestination(destinationId)
-      .then((data) => {
-        if (active) setDestination(data);
+    loadWithCache('ghosting:destination:' + destinationId, () =>
+      getGhostingDestination(destinationId),
+    )
+      .then(({ data, stale, savedAt }) => {
+        if (!active) return;
+        setDestination(data);
+        setStaleSince(stale ? savedAt : null);
       })
       .catch((failure) => {
         if (active) setLoadError(errorMessage(failure));
@@ -86,6 +93,13 @@ export default function DestinationScreen({ navigation, route }) {
             description={destination.region}
             action={null}
           />
+          {staleSince !== null ? (
+            <StaleNotice
+              source="GHOSTING"
+              savedAt={staleSince}
+              onRetry={() => setRevision((value) => value + 1)}
+            />
+          ) : null}
           <View style={styles.storyCard}>
             {destination.description ? (
               <Text style={styles.summary}>{destination.description}</Text>

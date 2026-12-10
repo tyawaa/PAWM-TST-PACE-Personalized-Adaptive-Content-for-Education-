@@ -27,10 +27,8 @@ export function useLearningData() {
           if (active) setData({ concepts, progress, recommendations });
         })
         .catch((failure) => {
-          if (active) {
-            setData(null);
-            setError(Api.errorMessage(failure));
-          }
+          // Data terakhir tetap ditampilkan; layar menampilkan galat hanya bila belum ada data.
+          if (active) setError(Api.errorMessage(failure));
         })
         .finally(() => {
           if (active) setLoading(false);
